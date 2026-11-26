@@ -17,3 +17,5 @@ Route::post('/login', [LoginController::class, 'store']);
 
 Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
 
+
+Route::get('/perfil', function () {return view('auth.perfil');});

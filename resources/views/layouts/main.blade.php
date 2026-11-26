@@ -10,7 +10,7 @@
     <link href="https://googleapis.com/css2?family=Cinzel:wght@400..900&family=Inter:wght@300;400;600;700&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
 
-    <script src="/public/js/javascript.js"></script>
+    <script src="/js/javascript.js"></script>
 </head>
 <body>
 
