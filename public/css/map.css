@@ -20,12 +20,12 @@
     color: #2B2523;
 }
 
-/* Grelha de 3 colunas: Filtros + Downloads | Mapa Vertical | Legenda */
+/* Grelha de 3 colunas: colunas 1 e 2 definem a altura, coluna 3 acompanha */
 .builder-grid {
     display: grid;
-    grid-template-columns: 290px auto 1fr;
+    grid-template-columns: 360px 586px minmax(210px, 1fr);
     gap: 20px;
-    align-items: start;
+    align-items: stretch;
 }
 
 .panel,
@@ -76,14 +76,22 @@
     gap: 6px;
     max-height: 140px;
     overflow-y: auto;
-    font-size: 13px;
+    font-size: 12.5px;
+}
+
+.check-list.two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    max-height: 170px;
 }
 
 .check-item {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     cursor: pointer;
+    line-height: 1.25;
 }
 
 .field-input,
@@ -111,6 +119,88 @@
     cursor: not-allowed;
 }
 
+/* Dropdowns com checkboxes */
+.multi-dd {
+    position: relative;
+}
+
+.multi-dd-btn {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #E5DEC9;
+    border-radius: 6px;
+    background: #F9F6F0;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: #2B2523;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.multi-dd-btn span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.multi-dd-btn:focus {
+    outline: none;
+    border-color: #2A5A68;
+}
+
+.multi-dd-btn:disabled {
+    background: #EFECE6;
+    color: #7A726B;
+    cursor: not-allowed;
+}
+
+.multi-dd-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 25;
+    max-height: 200px;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border: 1px solid #D5CEC0;
+    border-radius: 6px;
+    padding: 6px 8px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}
+
+.multi-dd.open .multi-dd-menu {
+    display: block;
+}
+
+.multi-dd-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 2px;
+    font-size: 12.5px;
+    color: #2B2523;
+    cursor: pointer;
+    line-height: 1.3;
+}
+
+.multi-dd-item:hover {
+    background: #F9F6F0;
+    border-radius: 4px;
+}
+
+.multi-dd-todos {
+    border-bottom: 1px solid #ECE7DC;
+    margin-bottom: 4px;
+    padding-bottom: 6px;
+    font-weight: 600;
+}
+
 .year-row {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -136,53 +226,33 @@
     background: #F9F6F0;
 }
 
-/* Downloads à esquerda por baixo dos filtros */
-.export-box {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid #E5DEC9;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.export-login-msg {
-    font-size: 12px;
-    color: #8B2628;
-    font-weight: 600;
-}
-
-.export-login-msg a {
-    color: #2A5A68;
-}
-
-.btn-export {
-    width: 100%;
-    padding: 10px 14px;
-    border-radius: 6px;
-    border: none;
-    font-family: 'Raleway', sans-serif;
+.filter-occurrences-count {
+    margin-top: 10px;
+    font-family: 'Cinzel', serif;
     font-size: 12px;
     font-weight: 700;
-    cursor: pointer;
-    background: #8B2628;
-    color: #FFFFFF;
+    color: #2A5A68;
+    text-align: center;
 }
 
-.btn-export.secondary {
-    background: #2A5A68;
-}
-
-/* Retângulo vertical do Mapa colado à esquerda */
+/* Coluna 2: Mapa + Exportação */
 .map-card {
     padding: 12px;
     position: relative;
     justify-self: start;
+    display: flex;
+    flex-direction: column;
+}
+
+.map-viewport {
+    position: relative;
+    width: 560px;
 }
 
 #map {
-    width: 560px;
-    height: 680px;
+    width: 100%;
+    height: calc(100vh - 115px);
+    min-height: 540px;
     border-radius: 8px;
     background: #d8e6f0;
 }
@@ -190,8 +260,8 @@
 /* Marca de Norte no canto superior direito */
 .north-arrow {
     position: absolute;
-    top: 22px;
-    right: 22px;
+    top: 10px;
+    right: 10px;
     z-index: 6;
     background: #FFFFFF;
     border: 1px solid #D5CEC0;
@@ -218,8 +288,8 @@
 /* Card do foral por baixo dos botões + e - */
 .foral-hover-card {
     position: absolute;
-    top: 92px;
-    left: 18px;
+    top: 80px;
+    left: 10px;
     z-index: 6;
     width: 215px;
     background: #FFFFFF;
@@ -270,6 +340,105 @@
     font-weight: 600;
 }
 
+/* Marca discreta do projeto no canto inferior direito do mapa */
+.map-brand-stamp {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(139, 38, 40, 0.25);
+    border-radius: 6px;
+    pointer-events: none;
+    user-select: none;
+}
+
+.map-brand-logo {
+    height: 18px;
+    width: auto;
+    display: block;
+}
+
+.map-brand-name {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(139, 38, 40, 0.88);
+    line-height: 1;
+}
+
+/* Cartão de exportação por baixo do mapa */
+.export-card {
+    margin-top: 14px;
+    padding: 16px 18px;
+    background: #FAF6EE;
+    border: 1.5px solid #D4A024;
+    border-radius: 12px;
+}
+
+.export-card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #8B2628;
+    margin-bottom: 4px;
+}
+
+.export-card-desc {
+    font-size: 13px;
+    color: #2B2523;
+    margin-bottom: 14px;
+    line-height: 1.4;
+}
+
+.export-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.export-group-label {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #2A5A68;
+    margin-bottom: 6px;
+    letter-spacing: 0.03em;
+}
+
+.export-btn-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn-export-pill {
+    width: 100%;
+    padding: 9px 12px;
+    background: #FFFFFF;
+    border: 1px solid #DCD5C7;
+    border-radius: 8px;
+    font-family: 'Raleway', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #5C534E;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+}
+
+.btn-export-pill:hover {
+    border-color: #8B2628;
+    color: #8B2628;
+    background: #FFFDF9;
+}
+
 /* Controlos MapLibre (+ e - visíveis, atribuição oculta) */
 .maplibregl-ctrl-attrib {
     display: none !important;
@@ -284,13 +453,15 @@
     font-weight: 600;
 }
 
-/* Coluna Direita: Legenda */
+/* Coluna 3: Fica exatamente da altura das outras duas, com scroll interno */
 .legend-panel {
     padding: 18px;
-    height: 706px;
+    height: 0;
+    min-height: 100%;
     display: flex;
     flex-direction: column;
-    min-width: 260px;
+    overflow: hidden;
+    min-width: 210px;
 }
 
 .legend-top {
@@ -298,6 +469,7 @@
     flex-direction: column;
     gap: 4px;
     margin-bottom: 12px;
+    flex-shrink: 0;
 }
 
 .legend-count {
@@ -321,6 +493,7 @@
     padding: 6px 4px;
     border-bottom: 1px dashed #EFECE6;
     display: flex;
+    align-items: center;
     gap: 8px;
     line-height: 1.35;
 }
@@ -335,10 +508,25 @@
     min-width: 28px;
 }
 
+.legend-bullet {
+    font-weight: 700;
+    color: #8B2628;
+    min-width: 20px;
+    font-size: 24px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 /* Responsivo */
 @media (max-width: 1150px) {
     .builder-grid {
         grid-template-columns: 1fr;
+    }
+
+    .map-viewport {
+        width: 100%;
     }
 
     #map {
@@ -348,6 +536,7 @@
 
     .legend-panel {
         height: auto;
+        min-height: 0;
         max-height: 380px;
     }
 }

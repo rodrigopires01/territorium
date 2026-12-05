@@ -26,7 +26,7 @@
                 </div>
             </div>
 
-            <a href="/" class="btn-cta">CRIAR MAPA</a>
+            <a href="{{ url('/create_map') }}" class="btn-cta">CRIAR MAPA</a>
         </div>
 
         <div class="direita">

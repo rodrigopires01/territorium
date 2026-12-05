@@ -23,7 +23,6 @@
     <div class="menu-area">
         <nav class="nav">
             <a href="/">INÍCIO</a>
-            <a href="/">CRIAR MAPA</a>
             <a href="/create_map">CRIAR MAPA</a>
             <a href="/">SOBRE</a>
             <a href="/">CONTACTOS</a>
