@@ -24,6 +24,7 @@
         <nav class="nav">
             <a href="/">INÍCIO</a>
             <a href="/">CRIAR MAPA</a>
+            <a href="/create_map">CRIAR MAPA</a>
             <a href="/">SOBRE</a>
             <a href="/">CONTACTOS</a>
         </nav>
@@ -53,7 +54,7 @@
         <span class="footer-titulo">TERRITORIUM — MAPEAMENTO DE FORAIS MEDIEVAIS PORTUGUESES</span>
         <nav class="footer-links">
             <a href="/">INÍCIO</a> |
-            <a href="/">CRIAR MAPA</a> |
+            <a href="/create_map">CRIAR MAPA</a> |
             <a href="/">SOBRE</a> |
             <a href="/">CONTACTOS</a>
         </nav>
