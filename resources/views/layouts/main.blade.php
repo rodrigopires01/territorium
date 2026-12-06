@@ -9,8 +9,10 @@
 
     <link href="https://googleapis.com/css2?family=Cinzel:wght@400..900&family=Inter:wght@300;400;600;700&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/citation_toast.css">
 
     <script src="/js/javascript.js"></script>
+
 </head>
 <body>
 
@@ -25,11 +27,12 @@
             <a href="/">INÍCIO</a>
             <a href="/create_map">CRIAR MAPA</a>
             <a href="/about">SOBRE</a>
+            <a href="#como-citar" data-open-citation-toast>COMO CITAR</a>
             <a href="/contacts">CONTACTOS</a>
         </nav>
         <div class="auth">
             @auth
-                <a href="/perfil" class="btn-area-pessoal">ÁREA PESSOAL - {{ Auth::user()->firstname }} {{ Auth::user()->lastname }}</a>
+                <a href="{{ route('user.page') }}" class="btn-area-pessoal">ÁREA PESSOAL - {{ Auth::user()->firstname }} {{ Auth::user()->lastname }}</a>
 
                 <form action="/logout" method="POST">
                     @csrf
@@ -55,11 +58,13 @@
             <a href="/">INÍCIO</a> |
             <a href="/create_map">CRIAR MAPA</a> |
             <a href="/about">SOBRE</a> |
+            <a href="#como-citar" data-open-citation-toast>COMO CITAR</a>
             <a href="/contacts">CONTACTOS</a>
         </nav>
     </div>
     <p class="copyright">© 2026 Universidade dos Açores — Programação Web & História Medieval de Portugal. | Todos os direitos reservados.</p>
 </footer>
+<script src="{{ asset('js/citation_toast.js') }}"></script>
 
 </body>
 </html>
