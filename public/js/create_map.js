@@ -16,6 +16,17 @@ const TIPOS_OUTORGANTE_FIXOS = [
     "Nobreza"
 ];
 
+const COR_PADRAO_MARCADOR = "#8B2628";
+
+const CORES_TIPO_OUTORGANTE = {
+    "Condes de Portucale": "#E09F24",
+    "Reis de Portugal": "#8B2628",
+    "Ordens Militares": "#0077B6",
+    "Clero": "#7B2CBF",
+    "Nobreza": "#2E8B57",
+    "Outro": "#E65100"
+};
+
 const DISTRITOS_PT_18 = [
     "Aveiro", "Beja", "Braga", "Bragança", "Castelo Branco", "Coimbra",
     "Évora", "Faro", "Guarda", "Leiria", "Lisboa", "Portalegre",
@@ -51,6 +62,7 @@ const CONFIG_DD = [
 
 let dadosForais = [];
 let foraisFiltradosAtuais = [];
+let legendaCoresAtuais = { titulo: "", itens: [] };
 let zoomMinimo = null;
 
 function normalizarTexto(txt) {
@@ -324,7 +336,7 @@ const estiloMapa = {
             source: "forais",
             paint: {
                 "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 4.2, 10, 6.2],
-                "circle-color": ["case", ["get", "emRevisao"], "#d97706", "#8B2628"],
+                "circle-color": ["coalesce", ["get", "corMarcador"], COR_PADRAO_MARCADOR],
                 "circle-stroke-color": "#ffffff",
                 "circle-stroke-width": 1.2,
                 "circle-opacity": 1,
@@ -352,7 +364,7 @@ const estiloMapa = {
                 "text-allow-overlap": true
             },
             paint: {
-                "text-color": ["case", ["get", "emRevisao"], "#d97706", "#8B2628"],
+                "text-color": ["coalesce", ["get", "corMarcador"], COR_PADRAO_MARCADOR],
                 "text-halo-color": "#ffffff",
                 "text-halo-width": 1.8
             }
@@ -374,6 +386,7 @@ const map = new maplibregl.Map({
 
 window.territoriumMap = map;
 window.territoriumGetForaisFiltrados = () => foraisFiltradosAtuais;
+window.territoriumGetLegendaCores = () => legendaCoresAtuais;
 
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
 map.addControl(new maplibregl.ScaleControl({ maxWidth: 150, unit: "metric" }), "bottom-left");
@@ -596,6 +609,50 @@ function popularFiltros(lista) {
     });
 }
 
+function obterCorMarcadorItem(item, tiposSel) {
+    if (tiposSel.length > 0) {
+        const tipo = mapearTipoOutorgante(item.issuer_type);
+        return CORES_TIPO_OUTORGANTE[tipo] || CORES_TIPO_OUTORGANTE["Outro"] || COR_PADRAO_MARCADOR;
+    }
+    return COR_PADRAO_MARCADOR;
+}
+
+function atualizarLegendaCores(tiposSel) {
+    const boxEl = document.getElementById("colorLegendBox");
+    const titleEl = document.getElementById("colorLegendTitle");
+    const listEl = document.getElementById("listaCoresLegenda");
+
+    let titulo = "";
+    let itens = [];
+
+    if (tiposSel.length > 0) {
+        titulo = "LEGENDA DE CORES — OUTORGANTE";
+        itens = tiposSel.map(t => ({
+            label: t,
+            cor: CORES_TIPO_OUTORGANTE[t] || COR_PADRAO_MARCADOR
+        }));
+    }
+
+    legendaCoresAtuais = { titulo, itens };
+
+    if (!boxEl || !titleEl || !listEl) return;
+
+    if (itens.length === 0) {
+        boxEl.style.display = "none";
+        listEl.innerHTML = "";
+        return;
+    }
+
+    titleEl.textContent = titulo;
+    listEl.innerHTML = itens.map(it => `
+        <li class="color-legend-item">
+            <span class="color-legend-swatch" style="background-color: ${it.cor};"></span>
+            <span>${it.label}</span>
+        </li>
+    `).join("");
+    boxEl.style.display = "block";
+}
+
 function aplicarFiltros() {
     const tiposSel = obterTiposSelecionados();
     const nomesSel = obterValoresDropdownCheckbox("OutorganteNome");
@@ -646,6 +703,7 @@ function aplicarFiltros() {
         });
 
     foraisFiltradosAtuais = filtrados;
+    atualizarLegendaCores(tiposSel);
 
     const featuresPontos = filtrados.map((item, idx) => ({
         type: "Feature",
@@ -654,7 +712,8 @@ function aplicarFiltros() {
             ...item,
             numero: idx + 1,
             mostrarNumero,
-            emRevisao: Boolean(item.validation_flags && item.validation_flags.length > 0)
+            emRevisao: Boolean(item.validation_flags && item.validation_flags.length > 0),
+            corMarcador: obterCorMarcadorItem(item, tiposSel)
         }
     }));
 
@@ -693,7 +752,8 @@ function aplicarFiltros() {
                     geometry: { type: "Point", coordinates: rotuloCoord },
                     properties: {
                         numero: idx + 1,
-                        emRevisao: Boolean(item.validation_flags && item.validation_flags.length > 0)
+                        emRevisao: Boolean(item.validation_flags && item.validation_flags.length > 0),
+                        corMarcador: obterCorMarcadorItem(item, tiposSel)
                     }
                 });
             });
@@ -715,9 +775,10 @@ function aplicarFiltros() {
     document.getElementById("listaLegenda").innerHTML = filtrados.map((item, idx) => {
         const titulo = item.title || item.locality || "Foral";
         const ano = item.year ? ` (${item.year})` : "";
+        const cor = obterCorMarcadorItem(item, tiposSel);
         const marcador = mostrarNumero
-            ? `<span class="legend-num">${idx + 1}.</span>`
-            : `<span class="legend-bullet">•</span>`;
+            ? `<span class="legend-num" style="color: ${cor};">${idx + 1}.</span>`
+            : `<span class="legend-bullet" style="color: ${cor};">•</span>`;
         return `<li>${marcador}<span>${titulo}${ano}</span></li>`;
     }).join("");
 }

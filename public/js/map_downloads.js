@@ -5,6 +5,36 @@ function obterListaForaisAtual() {
     return [];
 }
 
+function obterLegendaCoresAtual() {
+    if (typeof window.territoriumGetLegendaCores === "function") {
+        return window.territoriumGetLegendaCores() || { titulo: "", itens: [] };
+    }
+    return { titulo: "", itens: [] };
+}
+
+function obterCorMarcadorParaExportacao(item) {
+    const legenda = obterLegendaCoresAtual();
+    if (!legenda || !Array.isArray(legenda.itens) || legenda.itens.length === 0) {
+        return "#8B2628";
+    }
+
+    const valorBruto = String(item.issuer_type || "").trim();
+    const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const nVal = norm(valorBruto);
+
+    const encontrado = legenda.itens.find(it => {
+        const nIt = norm(it.label);
+        if (nIt.includes("conde") && (nVal.includes("conde") || nVal.includes("portucale"))) return true;
+        if (nIt.includes("rei") && (nVal.includes("rei") || nVal.includes("coroa") || nVal.includes("monarc"))) return true;
+        if (nIt.includes("ordem") && (nVal.includes("ordem") || nVal.includes("militar") || nVal.includes("templ") || nVal.includes("hospital") || nVal.includes("santiago") || nVal.includes("avis") || nVal.includes("cristo"))) return true;
+        if (nIt.includes("clero") && (nVal.includes("clero") || nVal.includes("bispo") || nVal.includes("igreja") || nVal.includes("mosteiro") || nVal.includes("se") || nVal.includes("cabido"))) return true;
+        if (nIt.includes("nobrez") && (nVal.includes("nobrez") || nVal.includes("senhor") || nVal.includes("fidalgo") || nVal.includes("duque") || nVal.includes("marques"))) return true;
+        return nIt === nVal;
+    });
+
+    return encontrado ? encontrado.cor : "#E65100";
+}
+
 function obterMapaAtual() {
     return window.territoriumMap || (typeof map !== "undefined" ? map : null);
 }
@@ -158,26 +188,61 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens)
     ctx.fill();
     ctx.stroke();
 
+    let cursorY = y + 14;
+    const legendaCores = obterLegendaCoresAtual();
+
+    if (legendaCores && Array.isArray(legendaCores.itens) && legendaCores.itens.length > 0) {
+        ctx.fillStyle = "#2A5A68";
+        ctx.font = "700 10.5px Cinzel, serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(legendaCores.titulo, x + 14, cursorY);
+        cursorY += 18;
+
+        legendaCores.itens.forEach((it) => {
+            ctx.fillStyle = it.cor;
+            ctx.beginPath();
+            ctx.arc(x + 19, cursorY + 6, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#2B2523";
+            ctx.font = "500 11px Inter, sans-serif";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(it.label, x + 30, cursorY + 6);
+            cursorY += 16;
+        });
+
+        cursorY += 4;
+        ctx.strokeStyle = "#E5DEC9";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x + 14, cursorY);
+        ctx.lineTo(x + largura - 14, cursorY);
+        ctx.stroke();
+        cursorY += 10;
+    }
+
     ctx.fillStyle = "#8B2628";
     ctx.font = "700 13px Cinzel, serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("LISTA DE FORAIS", x + 14, y + 14);
+    ctx.fillText("LISTA DE FORAIS", x + 14, cursorY);
 
     ctx.fillStyle = "#2A5A68";
     ctx.font = "700 11px Inter, sans-serif";
-    ctx.fillText(`${itens.length} ocorrências`, x + 14, y + 32);
+    ctx.fillText(`${itens.length} ocorrências`, x + 14, cursorY + 18);
 
     ctx.strokeStyle = "#E5DEC9";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(x + 14, y + 50);
-    ctx.lineTo(x + largura - 14, y + 50);
+    ctx.moveTo(x + 14, cursorY + 36);
+    ctx.lineTo(x + largura - 14, cursorY + 36);
     ctx.stroke();
 
-    const listaTop = y + 58;
+    const listaTop = cursorY + 44;
     const linhaAltura = 20;
-    const maxLinhas = Math.max(1, Math.floor((altura - 68) / linhaAltura));
+    const maxLinhas = Math.max(1, Math.floor((y + altura - listaTop - 10) / linhaAltura));
 
     ctx.textBaseline = "middle";
 
@@ -188,7 +253,7 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens)
         const ano = item.year ? ` (${item.year})` : "";
         const prefixo = mostrarNumero ? `${idx + 1}. ` : "• ";
 
-        ctx.fillStyle = "#8B2628";
+        ctx.fillStyle = obterCorMarcadorParaExportacao(item);
         ctx.font = "700 11.5px Inter, sans-serif";
         ctx.fillText(prefixo, x + 14, cy);
 

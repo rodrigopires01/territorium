@@ -9,7 +9,6 @@
 
     <link href="https://googleapis.com/css2?family=Cinzel:wght@400..900&family=Inter:wght@300;400;600;700&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
-    <link rel="stylesheet" href="/css/citation_toast.css">
 
     <script src="/js/javascript.js"></script>
 
