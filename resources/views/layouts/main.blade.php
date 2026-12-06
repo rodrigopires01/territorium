@@ -24,8 +24,8 @@
         <nav class="nav">
             <a href="/">INÍCIO</a>
             <a href="/create_map">CRIAR MAPA</a>
-            <a href="/">SOBRE</a>
-            <a href="/">CONTACTOS</a>
+            <a href="/about">SOBRE</a>
+            <a href="/contacts">CONTACTOS</a>
         </nav>
         <div class="auth">
             @auth
@@ -54,8 +54,8 @@
         <nav class="footer-links">
             <a href="/">INÍCIO</a> |
             <a href="/create_map">CRIAR MAPA</a> |
-            <a href="/">SOBRE</a> |
-            <a href="/">CONTACTOS</a>
+            <a href="/about">SOBRE</a> |
+            <a href="/contacts">CONTACTOS</a>
         </nav>
     </div>
     <p class="copyright">© 2026 Universidade dos Açores — Programação Web & História Medieval de Portugal. | Todos os direitos reservados.</p>

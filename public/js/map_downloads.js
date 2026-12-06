@@ -10,6 +10,11 @@ function obterMapaAtual() {
 }
 
 function obterFiltrosUtilizadosTexto() {
+    const foraisSel = [...document.querySelectorAll('input[name="optNomeForal"]:checked')].map(el => el.value);
+    if (foraisSel.length > 0) {
+        return `Forais: ${foraisSel.join(", ")}`;
+    }
+
     const partes = [];
 
     const tiposOutorgante = [...document.querySelectorAll('input[name="tipoOutorgante"]:checked')].map(el => el.value);
@@ -27,11 +32,6 @@ function obterFiltrosUtilizadosTexto() {
     const municipios = [...document.querySelectorAll('input[name="optMunicipio"]:checked')].map(el => el.value);
     if (municipios.length > 0) {
         partes.push(`Concelhos: ${municipios.join(", ")}`);
-    }
-
-    const foraisSel = [...document.querySelectorAll('input[name="optNomeForal"]:checked')].map(el => el.value);
-    if (foraisSel.length > 0) {
-        partes.push(`Forais: ${foraisSel.join(", ")}`);
     }
 
     const anoIni = (document.getElementById("anoInicial")?.value || "").trim();
@@ -392,9 +392,82 @@ function obterLinhasTabela() {
     return { colunas, linhas };
 }
 
-document.getElementById("btnExportPngColor")?.addEventListener("click", () => exportarPranchaMapa(false, 2, "png"));
-document.getElementById("btnExportPngBw")?.addEventListener("click", () => exportarPranchaMapa(true, 2, "png"));
-document.getElementById("btnExportSvg")?.addEventListener("click", () => exportarPranchaMapa(false, 2, "svg"));
+function obterTextoCitacao() {
+    const hoje = new Date();
+    const dia = String(hoje.getDate()).padStart(2, "0");
+    const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+    const ano = hoje.getFullYear();
+    const urlBase = window.location.origin;
+
+    return `GABRIEL, Daniela; PIRES, Rodrigo; DIAS, Rafael; MEDEIROS, Nádia; VIANA, Mário. Territorium: Plataforma e Gerador de Mapas Históricos de Forais. Disponível em: ${urlBase}. Acesso em: ${dia}/${mes}/${ano}.`;
+}
+
+function mostrarToastCitacao() {
+    let toast = document.getElementById("citationToast");
+
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "citationToast";
+        toast.className = "citation-toast";
+        toast.setAttribute("role", "status");
+        toast.setAttribute("aria-live", "polite");
+        toast.innerHTML = `
+            <div class="citation-toast-header">
+                <span class="citation-toast-title">COMO CITAR</span>
+                <button type="button" class="citation-toast-close" aria-label="Fechar aviso">✕</button>
+            </div>
+            <p class="citation-toast-desc">
+                Ao utilizar este mapa ou os dados em trabalhos académicos, cite a fonte:
+            </p>
+            <div class="citation-toast-quote" id="citationToastText"></div>
+            <div class="citation-toast-actions">
+                <a href="/about" class="citation-toast-link">Ver detalhes na página Sobre</a>
+                <button type="button" class="citation-toast-copy" id="btnCopyToastCitation">COPIAR CITAÇÃO</button>
+            </div>
+        `;
+        document.body.appendChild(toast);
+
+        toast.querySelector(".citation-toast-close")?.addEventListener("click", () => {
+            toast.classList.remove("show");
+        });
+
+        toast.querySelector("#btnCopyToastCitation")?.addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
+            const texto = obterTextoCitacao();
+            try {
+                await navigator.clipboard.writeText(texto);
+                btn.textContent = "COPIADO";
+                setTimeout(() => {
+                    btn.textContent = "COPIAR CITAÇÃO";
+                }, 1800);
+            } catch (_) {
+                // Ignora caso o navegador bloqueie o clipboard
+            }
+        });
+    }
+
+    const quoteEl = document.getElementById("citationToastText");
+    if (quoteEl) {
+        quoteEl.textContent = obterTextoCitacao();
+    }
+
+    toast.classList.add("show");
+}
+
+document.getElementById("btnExportPngColor")?.addEventListener("click", () => {
+    exportarPranchaMapa(false, 2, "png");
+    mostrarToastCitacao();
+});
+
+document.getElementById("btnExportPngBw")?.addEventListener("click", () => {
+    exportarPranchaMapa(true, 2, "png");
+    mostrarToastCitacao();
+});
+
+document.getElementById("btnExportSvg")?.addEventListener("click", () => {
+    exportarPranchaMapa(false, 2, "svg");
+    mostrarToastCitacao();
+});
 
 document.getElementById("btnExportCsv")?.addEventListener("click", () => {
     const { colunas, linhas } = obterLinhasTabela();
@@ -407,6 +480,7 @@ document.getElementById("btnExportCsv")?.addEventListener("click", () => {
     a.href = URL.createObjectURL(blob);
     a.download = "forais_filtrados.csv";
     a.click();
+    mostrarToastCitacao();
 });
 
 document.getElementById("btnExportXls")?.addEventListener("click", () => {
@@ -430,4 +504,5 @@ document.getElementById("btnExportXls")?.addEventListener("click", () => {
     a.href = URL.createObjectURL(blob);
     a.download = "forais_filtrados.xls";
     a.click();
+    mostrarToastCitacao();
 });
