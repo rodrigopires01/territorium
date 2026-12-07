@@ -26,7 +26,12 @@
                 </div>
             </div>
 
-            <a href="{{ url('/create_map') }}" class="btn-cta">CRIAR MAPA</a>
+            @auth
+                <a href="{{ url('/create_map') }}" class="btn-cta">CRIAR MAPA</a>
+            @else
+                <a href="{{ url('/login') }}" class="btn-cta">CRIAR MAPA</a>
+            @endauth
+
         </div>
 
         <div class="direita">

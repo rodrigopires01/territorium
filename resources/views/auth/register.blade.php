@@ -1,8 +1,8 @@
 @extends('layouts.main')
 
 @section('content')
-    <div class="main-registo">
-        <div class="registo-card">
+    <div class="main-register">
+        <div class="main-register">
             <h1>CRIAR CONTA</h1>
 
             @if ($errors->any())

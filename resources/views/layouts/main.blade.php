@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/css/styles.css">
 
     <script src="/js/javascript.js"></script>
+
 </head>
 <body>
 
@@ -24,12 +25,13 @@
         <nav class="nav">
             <a href="/">INÍCIO</a>
             <a href="/create_map">CRIAR MAPA</a>
-            <a href="/">SOBRE</a>
-            <a href="/">CONTACTOS</a>
+            <a href="/about">SOBRE</a>
+            <a href="#como-citar" data-open-citation-toast>COMO CITAR</a>
+            <a href="/contacts">CONTACTOS</a>
         </nav>
         <div class="auth">
             @auth
-                <a href="/perfil" class="btn-area-pessoal">ÁREA PESSOAL - {{ Auth::user()->firstname }} {{ Auth::user()->lastname }}</a>
+                <a href="{{ route('user.page') }}" class="btn-area-pessoal">ÁREA PESSOAL - {{ Auth::user()->firstname }} {{ Auth::user()->lastname }}</a>
 
                 <form action="/logout" method="POST">
                     @csrf
@@ -54,12 +56,14 @@
         <nav class="footer-links">
             <a href="/">INÍCIO</a> |
             <a href="/create_map">CRIAR MAPA</a> |
-            <a href="/">SOBRE</a> |
-            <a href="/">CONTACTOS</a>
+            <a href="/about">SOBRE</a> |
+            <a href="#como-citar" data-open-citation-toast>COMO CITAR</a>
+            <a href="/contacts">CONTACTOS</a>
         </nav>
     </div>
     <p class="copyright">© 2026 Universidade dos Açores — Programação Web & História Medieval de Portugal. | Todos os direitos reservados.</p>
 </footer>
+<script src="{{ asset('js/citation_toast.js') }}"></script>
 
 </body>
 </html>

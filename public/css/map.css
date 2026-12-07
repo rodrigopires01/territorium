@@ -464,6 +464,50 @@
     min-width: 210px;
 }
 
+.color-legend-box {
+    background: #FAF6EE;
+    border: 1px solid #E5DEC9;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+}
+
+.color-legend-title {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #2A5A68;
+    letter-spacing: 0.03em;
+    margin-bottom: 8px;
+}
+
+.color-legend-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 155px;
+    overflow-y: auto;
+    font-size: 12px;
+    color: #2B2523;
+}
+
+.color-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.25;
+}
+
+.color-legend-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
 .legend-top {
     display: flex;
     flex-direction: column;

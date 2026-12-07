@@ -5,11 +5,46 @@ function obterListaForaisAtual() {
     return [];
 }
 
+function obterLegendaCoresAtual() {
+    if (typeof window.territoriumGetLegendaCores === "function") {
+        return window.territoriumGetLegendaCores() || { titulo: "", itens: [] };
+    }
+    return { titulo: "", itens: [] };
+}
+
+function obterCorMarcadorParaExportacao(item) {
+    const legenda = obterLegendaCoresAtual();
+    if (!legenda || !Array.isArray(legenda.itens) || legenda.itens.length === 0) {
+        return "#8B2628";
+    }
+
+    const valorBruto = String(item.issuer_type || "").trim();
+    const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const nVal = norm(valorBruto);
+
+    const encontrado = legenda.itens.find(it => {
+        const nIt = norm(it.label);
+        if (nIt.includes("conde") && (nVal.includes("conde") || nVal.includes("portucale"))) return true;
+        if (nIt.includes("rei") && (nVal.includes("rei") || nVal.includes("coroa") || nVal.includes("monarc"))) return true;
+        if (nIt.includes("ordem") && (nVal.includes("ordem") || nVal.includes("militar") || nVal.includes("templ") || nVal.includes("hospital") || nVal.includes("santiago") || nVal.includes("avis") || nVal.includes("cristo"))) return true;
+        if (nIt.includes("clero") && (nVal.includes("clero") || nVal.includes("bispo") || nVal.includes("igreja") || nVal.includes("mosteiro") || nVal.includes("se") || nVal.includes("cabido"))) return true;
+        if (nIt.includes("nobrez") && (nVal.includes("nobrez") || nVal.includes("senhor") || nVal.includes("fidalgo") || nVal.includes("duque") || nVal.includes("marques"))) return true;
+        return nIt === nVal;
+    });
+
+    return encontrado ? encontrado.cor : "#E65100";
+}
+
 function obterMapaAtual() {
     return window.territoriumMap || (typeof map !== "undefined" ? map : null);
 }
 
 function obterFiltrosUtilizadosTexto() {
+    const foraisSel = [...document.querySelectorAll('input[name="optNomeForal"]:checked')].map(el => el.value);
+    if (foraisSel.length > 0) {
+        return `Forais: ${foraisSel.join(", ")}`;
+    }
+
     const partes = [];
 
     const tiposOutorgante = [...document.querySelectorAll('input[name="tipoOutorgante"]:checked')].map(el => el.value);
@@ -27,11 +62,6 @@ function obterFiltrosUtilizadosTexto() {
     const municipios = [...document.querySelectorAll('input[name="optMunicipio"]:checked')].map(el => el.value);
     if (municipios.length > 0) {
         partes.push(`Concelhos: ${municipios.join(", ")}`);
-    }
-
-    const foraisSel = [...document.querySelectorAll('input[name="optNomeForal"]:checked')].map(el => el.value);
-    if (foraisSel.length > 0) {
-        partes.push(`Forais: ${foraisSel.join(", ")}`);
     }
 
     const anoIni = (document.getElementById("anoInicial")?.value || "").trim();
@@ -158,26 +188,61 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens)
     ctx.fill();
     ctx.stroke();
 
+    let cursorY = y + 14;
+    const legendaCores = obterLegendaCoresAtual();
+
+    if (legendaCores && Array.isArray(legendaCores.itens) && legendaCores.itens.length > 0) {
+        ctx.fillStyle = "#2A5A68";
+        ctx.font = "700 10.5px Cinzel, serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(legendaCores.titulo, x + 14, cursorY);
+        cursorY += 18;
+
+        legendaCores.itens.forEach((it) => {
+            ctx.fillStyle = it.cor;
+            ctx.beginPath();
+            ctx.arc(x + 19, cursorY + 6, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#2B2523";
+            ctx.font = "500 11px Inter, sans-serif";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(it.label, x + 30, cursorY + 6);
+            cursorY += 16;
+        });
+
+        cursorY += 4;
+        ctx.strokeStyle = "#E5DEC9";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x + 14, cursorY);
+        ctx.lineTo(x + largura - 14, cursorY);
+        ctx.stroke();
+        cursorY += 10;
+    }
+
     ctx.fillStyle = "#8B2628";
     ctx.font = "700 13px Cinzel, serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("LISTA DE FORAIS", x + 14, y + 14);
+    ctx.fillText("LISTA DE FORAIS", x + 14, cursorY);
 
     ctx.fillStyle = "#2A5A68";
     ctx.font = "700 11px Inter, sans-serif";
-    ctx.fillText(`${itens.length} ocorrências`, x + 14, y + 32);
+    ctx.fillText(`${itens.length} ocorrências`, x + 14, cursorY + 18);
 
     ctx.strokeStyle = "#E5DEC9";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(x + 14, y + 50);
-    ctx.lineTo(x + largura - 14, y + 50);
+    ctx.moveTo(x + 14, cursorY + 36);
+    ctx.lineTo(x + largura - 14, cursorY + 36);
     ctx.stroke();
 
-    const listaTop = y + 58;
+    const listaTop = cursorY + 44;
     const linhaAltura = 20;
-    const maxLinhas = Math.max(1, Math.floor((altura - 68) / linhaAltura));
+    const maxLinhas = Math.max(1, Math.floor((y + altura - listaTop - 10) / linhaAltura));
 
     ctx.textBaseline = "middle";
 
@@ -188,7 +253,7 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens)
         const ano = item.year ? ` (${item.year})` : "";
         const prefixo = mostrarNumero ? `${idx + 1}. ` : "• ";
 
-        ctx.fillStyle = "#8B2628";
+        ctx.fillStyle = obterCorMarcadorParaExportacao(item);
         ctx.font = "700 11.5px Inter, sans-serif";
         ctx.fillText(prefixo, x + 14, cy);
 
@@ -392,9 +457,82 @@ function obterLinhasTabela() {
     return { colunas, linhas };
 }
 
-document.getElementById("btnExportPngColor")?.addEventListener("click", () => exportarPranchaMapa(false, 2, "png"));
-document.getElementById("btnExportPngBw")?.addEventListener("click", () => exportarPranchaMapa(true, 2, "png"));
-document.getElementById("btnExportSvg")?.addEventListener("click", () => exportarPranchaMapa(false, 2, "svg"));
+function obterTextoCitacao() {
+    const hoje = new Date();
+    const dia = String(hoje.getDate()).padStart(2, "0");
+    const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+    const ano = hoje.getFullYear();
+    const urlBase = window.location.origin;
+
+    return `GABRIEL, Daniela; PIRES, Rodrigo; DIAS, Rafael; MEDEIROS, Nádia; VIANA, Mário. Territorium: Plataforma e Gerador de Mapas Históricos de Forais. Disponível em: ${urlBase}. Acesso em: ${dia}/${mes}/${ano}.`;
+}
+
+function mostrarToastCitacao() {
+    let toast = document.getElementById("citationToast");
+
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "citationToast";
+        toast.className = "citation-toast";
+        toast.setAttribute("role", "status");
+        toast.setAttribute("aria-live", "polite");
+        toast.innerHTML = `
+            <div class="citation-toast-header">
+                <span class="citation-toast-title">COMO CITAR</span>
+                <button type="button" class="citation-toast-close" aria-label="Fechar aviso">✕</button>
+            </div>
+            <p class="citation-toast-desc">
+                Ao utilizar este mapa ou os dados em trabalhos académicos, cite a fonte:
+            </p>
+            <div class="citation-toast-quote" id="citationToastText"></div>
+            <div class="citation-toast-actions">
+                <a href="/about" class="citation-toast-link">Ver detalhes na página Sobre</a>
+                <button type="button" class="citation-toast-copy" id="btnCopyToastCitation">COPIAR CITAÇÃO</button>
+            </div>
+        `;
+        document.body.appendChild(toast);
+
+        toast.querySelector(".citation-toast-close")?.addEventListener("click", () => {
+            toast.classList.remove("show");
+        });
+
+        toast.querySelector("#btnCopyToastCitation")?.addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
+            const texto = obterTextoCitacao();
+            try {
+                await navigator.clipboard.writeText(texto);
+                btn.textContent = "COPIADO";
+                setTimeout(() => {
+                    btn.textContent = "COPIAR CITAÇÃO";
+                }, 1800);
+            } catch (_) {
+                // Ignora caso o navegador bloqueie o clipboard
+            }
+        });
+    }
+
+    const quoteEl = document.getElementById("citationToastText");
+    if (quoteEl) {
+        quoteEl.textContent = obterTextoCitacao();
+    }
+
+    toast.classList.add("show");
+}
+
+document.getElementById("btnExportPngColor")?.addEventListener("click", () => {
+    exportarPranchaMapa(false, 2, "png");
+    mostrarToastCitacao();
+});
+
+document.getElementById("btnExportPngBw")?.addEventListener("click", () => {
+    exportarPranchaMapa(true, 2, "png");
+    mostrarToastCitacao();
+});
+
+document.getElementById("btnExportSvg")?.addEventListener("click", () => {
+    exportarPranchaMapa(false, 2, "svg");
+    mostrarToastCitacao();
+});
 
 document.getElementById("btnExportCsv")?.addEventListener("click", () => {
     const { colunas, linhas } = obterLinhasTabela();
@@ -407,6 +545,7 @@ document.getElementById("btnExportCsv")?.addEventListener("click", () => {
     a.href = URL.createObjectURL(blob);
     a.download = "forais_filtrados.csv";
     a.click();
+    mostrarToastCitacao();
 });
 
 document.getElementById("btnExportXls")?.addEventListener("click", () => {
@@ -430,4 +569,5 @@ document.getElementById("btnExportXls")?.addEventListener("click", () => {
     a.href = URL.createObjectURL(blob);
     a.download = "forais_filtrados.xls";
     a.click();
+    mostrarToastCitacao();
 });

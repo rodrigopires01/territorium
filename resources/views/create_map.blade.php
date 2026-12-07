@@ -3,6 +3,7 @@
 @section('content')
     <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('css/map.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/') }}" />
 
     <div class="builder-wrap">
         <div class="builder-header">
@@ -141,6 +142,11 @@
 
             <!-- COLUNA 3: LEGENDA -->
             <section class="legend-panel">
+                <div id="colorLegendBox" class="color-legend-box" style="display: none;">
+                    <div id="colorLegendTitle" class="color-legend-title">LEGENDA DE CORES</div>
+                    <ul id="listaCoresLegenda" class="color-legend-list"></ul>
+                </div>
+
                 <div class="legend-top">
                     <div class="legend-count" id="contadorLegenda">LISTA DE OCORRÊNCIAS</div>
                 </div>
