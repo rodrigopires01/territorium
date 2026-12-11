@@ -42,7 +42,7 @@
         {{-- 1. CRUD DE FORAIS --}}
         <section class="editor-card">
             <div class="editor-card-header">
-                <h2>1. CRUD DE FORAIS (TITLE -- YEAR)</h2>
+                <h2>1. GESTÃO DE FORAIS (TITLE -- YEAR)</h2>
                 <a href="{{ route('editor.forais.create') }}" class="btn-panel-crimson">ADICIONAR FORAL</a>
             </div>
 
@@ -90,7 +90,7 @@
         <div class="editor-two-cols">
             <section class="editor-card">
                 <div class="editor-card-header">
-                    <h2>2. CRUD LOCALIDADES (NAME)</h2>
+                    <h2>2. GESTÃO DE LOCALIDADES (NAME)</h2>
                     <a href="{{ route('editor.localidades.create') }}" class="btn-panel-amber">ADICIONAR LOCALIDADE</a>
                 </div>
 
@@ -127,7 +127,7 @@
 
             <section class="editor-card">
                 <div class="editor-card-header">
-                    <h2>3. CRUD EMISSOR (ISSUER)</h2>
+                    <h2>3. GESTÃO DE EMISSOR (ISSUER)</h2>
                     <a href="{{ route('editor.emissores.create') }}" class="btn-panel-teal">ADICIONAR EMISSOR</a>
                 </div>
 
