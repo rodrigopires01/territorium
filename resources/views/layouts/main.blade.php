@@ -24,7 +24,13 @@
     <div class="menu-area">
         <nav class="nav">
             <a href="/">INÍCIO</a>
-            <a href="/create_map">CRIAR MAPA</a>
+
+            @auth
+                <a href="{{ url('/create_map') }}">CRIAR MAPA</a>
+            @else
+                <a href="{{ url('/login') }}">CRIAR MAPA</a>
+            @endauth
+
             <a href="/about">SOBRE</a>
             <a href="#como-citar" data-open-citation-toast>COMO CITAR</a>
             <a href="/contacts">CONTACTOS</a>
@@ -55,7 +61,13 @@
         <span class="footer-titulo">TERRITORIUM — MAPEAMENTO DE FORAIS MEDIEVAIS PORTUGUESES</span>
         <nav class="footer-links">
             <a href="/">INÍCIO</a> |
-            <a href="/create_map">CRIAR MAPA</a> |
+
+            @auth
+                <a href="{{ url('/create_map') }}">CRIAR MAPA</a>
+            @else
+                <a href="{{ url('/login') }}">CRIAR MAPA</a>
+            @endauth
+
             <a href="/about">SOBRE</a> |
             <a href="#como-citar" data-open-citation-toast>COMO CITAR</a>
             <a href="/contacts">CONTACTOS</a>
