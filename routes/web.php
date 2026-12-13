@@ -3,15 +3,21 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\ForalController;
 use App\Http\Controllers\IssuerController;
 use App\Http\Controllers\LocalityController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-// Root
+// Páginas públicas
 Route::get('/', function () {return view('welcome');});
 
+Route::get('/about', function () {return view('about');});
+
+Route::get('/contacts', function () {return view('contacts');});
+
+// Autenticação
 Route::get('/register', [RegisterController::class, 'create'])->name('register');
 Route::post('/register', [RegisterController::class, 'store']);
 
@@ -20,28 +26,23 @@ Route::post('/login', [LoginController::class, 'store']);
 
 Route::post('/logout', [LogoutController::class, 'destroy'])->name('logout');
 
-Route::get('/editor_page', function () {return view('users.editor_page');})->name('editor.page');
-
-Route::get('/profile', [UserController::class, 'edit'])->name('profile.edit');
-Route::put('/profile', [UserController::class, 'update'])->name('profile.update');
-
-Route::get('/create_map', function () {return view('create_map');})->name('create_map');
-
-Route::get('/about', function () {return view('about');});
-
-Route::get('/contacts', function () {return view('contacts');});
-
+// Rotas autenticadas
 Route::middleware(['auth'])->group(function () {
-    // Área do Administrador
+    // Áreas pessoais e perfil
+    Route::get('/user_page', [UserController::class, 'userPage'])->name('user.page');
+    Route::get('/editor_page', [ForalController::class, 'editorPage'])->name('editor.page');
     Route::get('/admin_page', [UserController::class, 'adminPage'])->name('admin.page');
     Route::put('/admin/users/{user}/role', [UserController::class, 'updateRole'])->name('admin.users.role');
 
-    // Área Pessoal do Utilizador
-    Route::get('/user_page', [UserController::class, 'userPage'])->name('user.page');
-    // Área Pessoal do Editor
-    Route::get('/editor_page', [ForalController::class, 'editorPage'])->name('editor.page');
+    Route::get('/profile', [UserController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [UserController::class, 'update'])->name('profile.update');
 
-// CRUD Forais
+    // Gerador de mapas e registo de downloads
+    Route::get('/create_map', function () {return view('create_map');})->name('create_map');
+
+    Route::post('/downloads', [DownloadController::class, 'store'])->name('downloads.store');
+
+    // CRUD Forais
     Route::get('/crud_forais', [ForalController::class, 'create'])->name('editor.forais.create');
     Route::post('/crud_forais', [ForalController::class, 'store'])->name('editor.forais.store');
     Route::get('/crud_forais/{foral}/edit', [ForalController::class, 'edit'])->name('editor.forais.edit');

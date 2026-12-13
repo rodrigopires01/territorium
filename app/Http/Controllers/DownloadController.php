@@ -3,63 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Models\Download;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class DownloadController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function store(Request $request): JsonResponse
     {
-        //
-    }
+        if (!Auth::check()) {
+            return response()->json(['message' => 'Não autenticado.'], 401);
+        }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        $validated =$request->validate([
+            'resource_type'  => ['required', 'in:dataset_csv,image_hd'],
+            'search_filters' => ['nullable', 'array'],
+        ]);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        $download = Download::create([
+            'user_id'        => Auth::id(),
+            'resource_type'  => $validated['resource_type'],
+            'search_filters' => $validated['search_filters'] ?? [],
+            'ip_address'     => $request->ip() ?? '127.0.0.1',
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Download $download)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Download $download)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Download $download)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Download $download)
-    {
-        //
+        return response()->json([
+            'ok' => true,
+            'id' => $download->id,
+        ], 201);
     }
 }

@@ -84,6 +84,97 @@ function obterFiltrosUtilizadosTexto() {
     return partes.length > 0 ? partes.join(" | ") : "Todos os registos (sem filtros aplicados)";
 }
 
+function obterFiltrosEstruturados(formato) {
+    const dados = {};
+
+    if (formato) {
+        dados.formato = formato;
+    }
+
+    const foraisSel = [...document.querySelectorAll('input[name="optNomeForal"]:checked')].map(el => el.value);
+    if (foraisSel.length > 0) {
+        dados.forais = foraisSel;
+        return dados;
+    }
+
+    const tiposOutorgante = [...document.querySelectorAll('input[name="tipoOutorgante"]:checked')].map(el => el.value);
+    const nomesOutorgante = [...document.querySelectorAll('input[name="optOutorganteNome"]:checked')].map(el => el.value);
+    const outorgantes = tiposOutorgante.length > 0 ? tiposOutorgante : nomesOutorgante;
+    if (outorgantes.length > 0) {
+        dados.outorgantes = outorgantes;
+    }
+
+    const distritos = [...document.querySelectorAll('input[name="distritoAtual"]:checked')].map(el => el.value);
+    if (distritos.length > 0) {
+        dados.distritos = distritos;
+    }
+
+    const municipios = [...document.querySelectorAll('input[name="optMunicipio"]:checked')].map(el => el.value);
+    if (municipios.length > 0) {
+        dados.concelhos = municipios;
+    }
+
+    const anoIni = (document.getElementById("anoInicial")?.value || "").trim();
+    const anoFim = (document.getElementById("anoFinal")?.value || "").trim();
+    if (anoIni || anoFim) {
+        if (anoIni && anoFim) {
+            dados.periodo = `${anoIni}–${anoFim}`;
+        } else if (anoIni) {
+            dados.periodo = `a partir de ${anoIni}`;
+        } else {
+            dados.periodo = `até ${anoFim}`;
+        }
+    }
+
+    const palavras = (document.getElementById("filtroPalavras")?.value || "").trim();
+    if (palavras) {
+        dados.pesquisa = palavras;
+    }
+
+    return dados;
+}
+
+function dispararDownloadBlob(blob, nomeFicheiro) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nomeFicheiro;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+async function registarDownloadNoServidor(resourceType, formato) {
+    const url = window.MAP_CONFIG?.urls?.registarDownload || "/downloads";
+    const csrfToken = window.MAP_CONFIG?.csrfToken
+        || document.querySelector('meta[name="csrf-token"]')?.getAttribute("content")
+        || "";
+
+    try {
+        const resp = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "X-CSRF-TOKEN": csrfToken
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                resource_type: resourceType,
+                search_filters: obterFiltrosEstruturados(formato)
+            })
+        });
+
+        if (!resp.ok) {
+            console.error("Falha ao registar download:", resp.status, await resp.text());
+        }
+    } catch (err) {
+        console.error("Erro de rede ao registar download no histórico:", err);
+    }
+}
+
 function quebrarTextoEmLinhas(ctx, texto, larguraMax) {
     const palavras = String(texto || "").split(/\s+/).filter(Boolean);
     if (palavras.length === 0) return [""];
@@ -312,8 +403,12 @@ function desenharBarraRecorte(ctx, x, y, largura, altura) {
         const maxLogoH = 26;
         const logoW = (logoImg.naturalWidth / logoImg.naturalHeight) * maxLogoH;
         const logoY = y + (altura - maxLogoH) / 2;
-        ctx.drawImage(logoImg, esqX, logoY, logoW, maxLogoH);
-        esqX += logoW + 8;
+        try {
+            ctx.drawImage(logoImg, esqX, logoY, logoW, maxLogoH);
+            esqX += logoW + 8;
+        } catch (_) {
+            // Ignora caso o logo não esteja acessível
+        }
     }
 
     ctx.fillStyle = "#8B2628";
@@ -416,26 +511,24 @@ function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
 
 function exportarPranchaMapa(pretoEBranco = false, escalaDpi = 2, formato = "png") {
     const resultado = gerarCanvasPrancha(pretoEBranco, escalaDpi);
-    if (!resultado) return;
+    if (!resultado) return false;
 
     const { outCanvas, totalW, totalH } = resultado;
     const sufixo = pretoEBranco ? "pb" : "cores";
-    const dataUrl = outCanvas.toDataURL("image/png", 1.0);
 
     if (formato === "png") {
-        const a = document.createElement("a");
-        a.href = dataUrl;
-        a.download = `mapa_forais_${sufixo}.png`;
-        a.click();
-        return;
+        outCanvas.toBlob((blob) => {
+            if (!blob) return;
+            dispararDownloadBlob(blob, `mapa_forais_${sufixo}.png`);
+        }, "image/png");
+        return true;
     }
 
+    const dataUrl = outCanvas.toDataURL("image/png", 1.0);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}"><image href="${dataUrl}" x="0" y="0" width="${totalW}" height="${totalH}"/></svg>`;
     const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "mapa_forais.svg";
-    a.click();
+    dispararDownloadBlob(blob, "mapa_forais.svg");
+    return true;
 }
 
 function obterLinhasTabela() {
@@ -520,17 +613,23 @@ function mostrarToastCitacao() {
 }
 
 document.getElementById("btnExportPngColor")?.addEventListener("click", () => {
-    exportarPranchaMapa(false, 2, "png");
+    if (exportarPranchaMapa(false, 2, "png")) {
+        registarDownloadNoServidor("image_hd", "PNG (Cores)");
+    }
     mostrarToastCitacao();
 });
 
 document.getElementById("btnExportPngBw")?.addEventListener("click", () => {
-    exportarPranchaMapa(true, 2, "png");
+    if (exportarPranchaMapa(true, 2, "png")) {
+        registarDownloadNoServidor("image_hd", "PNG (Preto e Branco)");
+    }
     mostrarToastCitacao();
 });
 
 document.getElementById("btnExportSvg")?.addEventListener("click", () => {
-    exportarPranchaMapa(false, 2, "svg");
+    if (exportarPranchaMapa(false, 2, "svg")) {
+        registarDownloadNoServidor("image_hd", "SVG");
+    }
     mostrarToastCitacao();
 });
 
@@ -541,10 +640,8 @@ document.getElementById("btnExportCsv")?.addEventListener("click", () => {
         ...linhas.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";"))
     ];
     const blob = new Blob(["\uFEFF" + csvLinhas.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "forais_filtrados.csv";
-    a.click();
+    dispararDownloadBlob(blob, "forais_filtrados.csv");
+    registarDownloadNoServidor("dataset_csv", "CSV");
     mostrarToastCitacao();
 });
 
@@ -565,9 +662,7 @@ document.getElementById("btnExportXls")?.addEventListener("click", () => {
         </html>
     `;
     const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "forais_filtrados.xls";
-    a.click();
+    dispararDownloadBlob(blob, "forais_filtrados.xls");
+    registarDownloadNoServidor("dataset_csv", "XLS");
     mostrarToastCitacao();
 });
