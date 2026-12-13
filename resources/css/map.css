@@ -1,0 +1,330 @@
+@reference "./app.css";
+
+.builder-wrap {
+    @apply flex-1 pt-7 px-[5%] pb-10;
+}
+
+.builder-header {
+    @apply mb-5;
+}
+
+.builder-header h1 {
+    @apply font-cinzel text-territorium-red text-[26px] font-bold mb-[6px];
+}
+
+.builder-header p {
+    @apply text-[14px] text-territorium-ink;
+}
+
+/* Grelha de 3 colunas: colunas 1 e 2 definem a altura, coluna 3 acompanha */
+.builder-grid {
+    @apply grid grid-cols-[360px_586px_minmax(210px,_1fr)] gap-5 items-stretch;
+}
+
+.panel,
+.map-card,
+.legend-panel {
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px];
+}
+
+.panel {
+    @apply p-[18px];
+}
+
+.panel-title {
+    @apply font-cinzel text-[13px] font-bold text-territorium-red mb-[14px] tracking-[0.03em];
+}
+
+.filter-block {
+    border-top: 1px solid #E5DEC9;
+    @apply pt-3 mt-3;
+}
+
+.filter-block:first-of-type {
+    border-top: none;
+    @apply pt-0 mt-0;
+}
+
+.filter-label {
+    @apply block font-cinzel text-[11px] font-bold text-territorium-teal mb-2;
+}
+
+.check-list {
+    @apply flex flex-col gap-[6px] max-h-35 overflow-y-auto text-[12.5px];
+}
+
+.check-list.two-cols {
+    @apply grid grid-cols-[1fr_1fr] gap-y-[6px] gap-x-[10px] max-h-[170px];
+}
+
+.check-item {
+    @apply flex items-center gap-[6px] cursor-pointer leading-[1.25];
+}
+
+.field-input,
+.field-select {
+    @apply w-full py-2 px-[10px] border-[1px] border-solid border-territorium-border rounded-[6px] bg-territorium-paper font-inter text-[13px] text-territorium-ink;
+}
+
+.field-input:focus,
+.field-select:focus {
+    @apply outline-none border-territorium-teal;
+}
+
+.field-input:disabled,
+.field-select:disabled {
+    @apply bg-[#EFECE6] text-[#7A726B] cursor-not-allowed;
+}
+
+/* Dropdowns com checkboxes */
+.multi-dd {
+    @apply relative;
+}
+
+.multi-dd-btn {
+    @apply w-full py-2 px-[10px] border-[1px] border-solid border-territorium-border rounded-[6px] bg-territorium-paper font-inter text-[13px] text-territorium-ink text-left cursor-pointer flex justify-between items-center gap-2;
+}
+
+.multi-dd-btn span:first-child {
+    @apply overflow-hidden text-ellipsis whitespace-nowrap;
+}
+
+.multi-dd-btn:focus {
+    @apply outline-none border-territorium-teal;
+}
+
+.multi-dd-btn:disabled {
+    @apply bg-[#EFECE6] text-[#7A726B] cursor-not-allowed;
+}
+
+.multi-dd-menu {
+    @apply hidden absolute;
+    top: calc(100% + 4px);
+    @apply left-0 right-0 z-[25] max-h-50 overflow-y-auto bg-white border-[1px] border-solid border-[#D5CEC0] rounded-[6px] py-[6px] px-2;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}
+
+.multi-dd.open .multi-dd-menu {
+    @apply block;
+}
+
+.multi-dd-item {
+    @apply flex items-center gap-2 py-1 px-[2px] text-[12.5px] text-territorium-ink cursor-pointer leading-[1.3];
+}
+
+.multi-dd-item:hover {
+    @apply bg-territorium-paper rounded-[4px];
+}
+
+.multi-dd-todos {
+    border-bottom: 1px solid #ECE7DC;
+    @apply mb-1 pb-[6px] font-semibold;
+}
+
+.year-row {
+    @apply grid grid-cols-[1fr_auto_1fr] gap-2 items-center;
+}
+
+.btn-clear-filters {
+    @apply w-full mt-[14px] p-[10px] border-[1.5px] border-solid border-territorium-teal rounded-[6px] bg-white text-territorium-teal font-raleway text-[12px] font-bold cursor-pointer;
+}
+
+.btn-clear-filters:hover {
+    @apply bg-territorium-paper;
+}
+
+.filter-occurrences-count {
+    @apply mt-[10px] font-cinzel text-[12px] font-bold text-territorium-teal text-center;
+}
+
+/* Coluna 2: Mapa + Exportação */
+.map-card {
+    @apply p-3 relative justify-self-start flex flex-col;
+}
+
+.map-viewport {
+    @apply relative w-140;
+}
+
+#map {
+    @apply w-full;
+    height: calc(100vh - 115px);
+    @apply min-h-135 rounded-[8px] bg-[#d8e6f0];
+}
+
+/* Marca de Norte no canto superior direito */
+.north-arrow {
+    @apply absolute top-[10px] right-[10px] z-[6] bg-white border-[1px] border-solid border-[#D5CEC0] rounded-[6px] py-[7px] px-[10px] flex flex-col items-center leading-[1] font-inter font-bold text-[11px] text-territorium-ink;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    @apply pointer-events-none;
+}
+
+.north-arrow svg {
+    @apply w-[14px] h-[18px] mt-[3px];
+}
+
+/* Card do foral por baixo dos botões + e - */
+.foral-hover-card {
+    @apply absolute top-20 left-[10px] z-[6] w-[215px] bg-white border-[1px] border-solid border-territorium-border rounded-[8px] py-[10px] px-3;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    @apply font-inter text-[11.5px] text-territorium-ink leading-[1.4] hidden pointer-events-none;
+}
+
+.foral-hover-card .card-titulo {
+    @apply font-bold text-[13px] text-[#1F2937] mb-[3px];
+}
+
+.foral-hover-card .card-subtitulo {
+    @apply text-[11px] text-[#6B7280] pb-2 mb-2;
+    border-bottom: 1px solid #ECE7DC;
+}
+
+.foral-hover-card .card-linha {
+    @apply mb-1 text-[11.5px];
+}
+
+.foral-hover-card .card-linha strong {
+    @apply text-[#1F2937];
+}
+
+.foral-hover-card .card-badge {
+    @apply inline-block mt-[6px] py-[3px] px-2 rounded-[4px] bg-[#FEF3C7] text-[#92400E] text-[11px] font-semibold;
+}
+
+/* Marca discreta do projeto no canto inferior direito do mapa */
+.map-brand-stamp {
+    @apply absolute bottom-[10px] right-[10px] z-[6] inline-flex items-center gap-[7px] py-[5px] px-[10px] bg-[rgba(255,_255,_255,_0.88)] border-[1px] border-solid border-[rgba(139,_38,_40,_0.25)] rounded-[6px] pointer-events-none select-none;
+}
+
+.map-brand-logo {
+    @apply h-[18px] w-auto block;
+}
+
+.map-brand-name {
+    @apply font-cinzel text-[11px] font-bold tracking-[0.08em] text-[rgba(139,_38,_40,_0.88)] leading-[1];
+}
+
+/* Cartão de exportação por baixo do mapa */
+.export-card {
+    @apply mt-[14px] py-4 px-[18px] bg-[#FAF6EE] border-[1.5px] border-solid border-[#D4A024] rounded-[12px];
+}
+
+.export-card-title {
+    @apply font-cinzel text-[14px] font-bold text-territorium-red mb-1;
+}
+
+.export-card-desc {
+    @apply text-[13px] text-territorium-ink mb-[14px] leading-[1.4];
+}
+
+.export-grid {
+    @apply grid grid-cols-[1fr_1fr] gap-[14px];
+}
+
+.export-group-label {
+    @apply block font-cinzel text-[10.5px] font-bold text-territorium-teal mb-[6px] tracking-[0.03em];
+}
+
+.export-btn-row {
+    @apply flex flex-col gap-2;
+}
+
+.btn-export-pill {
+    @apply w-full py-[9px] px-3 bg-white border-[1px] border-solid border-[#DCD5C7] rounded-[8px] font-raleway text-[11.5px] font-bold text-[#5C534E] cursor-pointer;
+    transition: all 0.15s ease;
+    @apply text-center;
+}
+
+.btn-export-pill:hover {
+    @apply border-territorium-red text-territorium-red bg-[#FFFDF9];
+}
+
+/* Controlos MapLibre (+ e - visíveis, atribuição oculta) */
+.maplibregl-ctrl-attrib {
+    display: none !important;
+}
+
+.maplibregl-ctrl-scale {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1.5px solid #2B2523 !important;
+    border-top: none !important;
+    color: #2B2523 !important;
+    font-size: 11px !important;
+    @apply font-semibold;
+}
+
+/* Coluna 3: Fica exatamente da altura das outras duas, com scroll interno */
+.legend-panel {
+    @apply p-[18px] h-0 min-h-full flex flex-col overflow-hidden min-w-[210px];
+}
+
+.color-legend-box {
+    @apply bg-[#FAF6EE] border-[1px] border-solid border-territorium-border rounded-[8px] py-[10px] px-3 mb-[14px] shrink-0;
+}
+
+.color-legend-title {
+    @apply font-cinzel text-[11px] font-bold text-territorium-teal tracking-[0.03em] mb-2;
+}
+
+.color-legend-list {
+    @apply list-none flex flex-col gap-[5px] max-h-[155px] overflow-y-auto text-[12px] text-territorium-ink;
+}
+
+.color-legend-item {
+    @apply flex items-center gap-2 leading-[1.25];
+}
+
+.color-legend-swatch {
+    @apply w-[11px] h-[11px] rounded-[50%] shrink-0 border-[1px] border-solid border-[rgba(0,_0,_0,_0.2)];
+}
+
+.legend-top {
+    @apply flex flex-col gap-1 mb-3 shrink-0;
+}
+
+.legend-count {
+    @apply font-cinzel text-[14px] font-bold text-territorium-teal;
+}
+
+.legend-list {
+    @apply list-none flex-1 min-h-0 overflow-y-auto;
+    border-top: 1px solid #E5DEC9;
+    @apply pt-[10px] text-[13px];
+}
+
+.legend-list li {
+    @apply py-[6px] px-1;
+    border-bottom: 1px dashed #EFECE6;
+    @apply flex items-center gap-2 leading-[1.35];
+}
+
+.legend-list li:last-child {
+    border-bottom: none;
+}
+
+.legend-num {
+    @apply font-bold text-territorium-red min-w-7;
+}
+
+.legend-bullet {
+    @apply font-bold text-territorium-red min-w-5 text-[24px] leading-[1] inline-flex items-center justify-center;
+}
+
+/* Responsivo */
+@media (max-width: 1150px) {
+    .builder-grid {
+        @apply grid-cols-[1fr];
+    }
+
+    .map-viewport {
+        @apply w-full;
+    }
+
+    #map {
+        @apply w-full h-150;
+    }
+
+    .legend-panel {
+        @apply h-auto min-h-0 max-h-95;
+    }
+}

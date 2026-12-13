@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('css/user_page.css') }}" />
+    @vite('resources/css/user_page.css')
 
     <div class="area-wrap">
         <div class="area-top-bar" style="max-width: 640px; margin: 0 auto 24px;">
@@ -12,10 +12,10 @@
         </div>
 
         @if(session('status'))
-            <div class="contact-feedback-ok" style="max-width: 640px; margin: 0 auto 16px;">{{ session('status') }}</div>
+            <div class="contact-feedback-ok max-w-[640px] mx-auto mt-0 mb-4">{{ session('status') }}</div>
         @endif
 
-        <section class="history-card" style="max-width: 640px; margin: 0 auto;">
+        <section class="history-card max-w-[640px] mx-auto my-0">
             <form method="POST" action="{{ route('profile.update') }}">
                 @csrf
                 @method('PUT')

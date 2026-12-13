@@ -1,8 +1,8 @@
 @extends('layouts.main')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('css/user_page.css') }}" />
-    <link rel="stylesheet" href="{{ asset('css/admin_page.css') }}" />
+    @vite('resources/css/user_page.css')
+    @vite('resources/css/admin_page.css')
 
     <div class="area-wrap">
         <div class="area-top-bar">

@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('css/user_page.css') }}" />
+    @vite('resources/css/user_page.css')
 
     {{--
     @php

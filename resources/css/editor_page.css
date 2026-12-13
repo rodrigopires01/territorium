@@ -1,0 +1,122 @@
+@reference "./app.css";
+
+.editor-stats-grid {
+    @apply grid grid-cols-4 gap-[18px] mb-6;
+}
+
+.editor-card {
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] py-[22px] px-6 mb-[22px];
+}
+
+.editor-card-header {
+    @apply flex justify-between items-center gap-3 mb-[18px];
+}
+
+.editor-card-header h2 {
+    @apply font-cinzel text-[13.5px] font-bold text-territorium-teal tracking-[0.03em];
+}
+
+.editor-two-cols {
+    @apply grid grid-cols-2 gap-[22px];
+}
+
+.crud-row {
+    @apply grid grid-cols-[120px_1fr_auto] items-center gap-3 mb-3;
+}
+
+.crud-row label {
+    @apply font-cinzel text-[11px] font-bold text-territorium-teal;
+}
+
+.crud-select {
+    @apply w-full py-[9px] px-3 bg-white border-[1px] border-solid border-[#D8CEB8] rounded-[6px] font-inter text-[12.5px] text-territorium-ink;
+}
+
+.btn-crimson,
+.btn-crimson-sm,
+.btn-teal-sm,
+.btn-gold-sm,
+.btn-panel-outline {
+    @apply font-raleway font-bold no-underline border-none border-current rounded-[6px] cursor-pointer text-white inline-flex items-center justify-center;
+}
+
+.btn-crimson {
+    @apply bg-territorium-red py-[9px] px-4 text-[11px];
+}
+
+.btn-crimson-sm {
+    @apply bg-territorium-red py-[9px] px-[14px] text-[10.5px] min-w-[78px];
+}
+
+.btn-teal-sm {
+    @apply bg-territorium-dark-teal py-[9px] px-[14px] text-[10.5px] min-w-[78px];
+}
+
+.btn-gold-sm {
+    @apply bg-territorium-gold py-[9px] px-[14px] text-[10.5px] min-w-[78px];
+}
+
+.btn-panel-outline {
+    @apply bg-white text-territorium-teal border-[1.5px] border-solid border-territorium-teal py-[9px] px-4 text-[11px];
+}
+
+.btn-editor-badge {
+    @apply bg-territorium-dark-teal;
+}
+
+.ficha-box {
+    @apply bg-territorium-paper border-[1px] border-solid border-territorium-border rounded-[8px] py-[14px] px-[18px] mt-[14px] flex flex-col gap-[6px];
+}
+
+.ficha-title {
+    @apply font-cinzel text-[11.5px] font-bold text-territorium-red;
+}
+
+.ficha-meta {
+    @apply text-[12px] text-territorium-teal;
+}
+
+.ficha-sub,
+.ficha-foot {
+    @apply text-[11.5px] text-[#5A524E];
+}
+
+.edit-history-item {
+    @apply bg-territorium-paper border-[1px] border-solid border-territorium-border rounded-[8px] py-[13px] px-[18px] flex justify-between items-center gap-3 text-[12.5px];
+}
+
+.edit-history-left {
+    @apply flex items-center gap-[10px] flex-wrap;
+}
+
+.badge-update {
+    @apply bg-territorium-cream text-[#9A6719] font-raleway text-[9.5px] font-bold py-[3px] px-2 rounded-[4px];
+}
+
+.badge-create {
+    @apply bg-[#DCF2E6] text-[#1E6B43] font-raleway text-[9.5px] font-bold py-[3px] px-2 rounded-[4px];
+}
+
+.edit-history-time {
+    @apply text-[11.5px] text-[#6E6560] whitespace-nowrap;
+}
+
+@media (max-width: 1000px) {
+    .editor-stats-grid {
+        @apply grid-cols-[repeat(2,_1fr)];
+    }
+
+    .editor-two-cols {
+        @apply grid-cols-[1fr];
+    }
+}
+
+@media (max-width: 650px) {
+    .editor-stats-grid {
+        @apply grid-cols-[1fr];
+    }
+
+    .crud-row {
+        @apply grid-cols-[1fr];
+    }
+}

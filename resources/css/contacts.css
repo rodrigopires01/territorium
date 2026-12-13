@@ -1,0 +1,123 @@
+@reference "./app.css";
+
+.contact-wrap {
+    @apply flex-1 pt-7 px-[5%] pb-12;
+}
+
+.contact-header {
+    @apply mb-5;
+}
+
+.contact-header h1 {
+    @apply font-cinzel text-[26px] font-bold text-territorium-red mb-[6px];
+}
+
+.contact-header p {
+    @apply font-inter text-[14px] text-territorium-ink;
+}
+
+/* 2 colunas: Formulário à esquerda, Contactos + Mapa à direita */
+.contact-grid {
+    @apply grid grid-cols-[1.2fr_1fr] gap-[22px] items-stretch;
+}
+
+.contact-right-col {
+    @apply flex flex-col gap-5;
+}
+
+.contact-card {
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] py-[22px] px-6;
+}
+
+.contact-card-title {
+    @apply font-cinzel text-[13.5px] font-bold text-territorium-red tracking-[0.03em] mb-4;
+}
+
+.info-block {
+    @apply mb-[14px] font-inter text-[13px] leading-[1.45] text-territorium-ink;
+}
+
+.info-block:last-child {
+    @apply mb-0;
+}
+
+.info-inline-grid {
+    @apply grid grid-cols-[1fr_1fr] gap-[14px] pt-[10px];
+    border-top: 1px solid #EFECE6;
+}
+
+.info-label {
+    @apply font-cinzel text-[11.5px] font-bold text-territorium-teal mb-1;
+}
+
+.info-link {
+    @apply text-territorium-teal font-semibold no-underline;
+    border-bottom: 1px solid rgba(42, 90, 104, 0.35);
+}
+
+.info-link:hover {
+    @apply text-territorium-red border-b-territorium-red;
+}
+
+/* Mapa ocupa o espaço restante da coluna direita */
+.contact-map-card {
+    @apply flex-1 bg-white border-[1px] border-solid border-territorium-border rounded-[12px] overflow-hidden min-h-60;
+}
+
+.contact-map-card iframe {
+    @apply w-full h-full min-h-60 border-0 block;
+}
+
+.contact-field-group {
+    @apply mb-3;
+}
+
+.contact-label {
+    @apply block font-cinzel text-[11px] font-bold text-territorium-teal mb-[6px];
+}
+
+.contact-input,
+.contact-select,
+.contact-textarea {
+    @apply w-full py-[9px] px-3 bg-territorium-paper border-[1px] border-solid border-territorium-border rounded-[6px] font-inter text-[13px] text-territorium-ink;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.contact-input:focus,
+.contact-select:focus,
+.contact-textarea:focus {
+    @apply outline-none border-territorium-teal bg-white;
+}
+
+.telemovel-group {
+    @apply grid grid-cols-[115px_1fr] gap-[10px];
+}
+
+.contact-textarea {
+    @apply min-h-[115px] resize-y;
+}
+
+.mensagem-erro {
+    @apply min-h-[15px] mt-1 font-inter text-[11.5px] text-territorium-red;
+}
+
+.btn-contact-submit {
+    @apply mt-1 py-[11px] px-6 bg-territorium-red border-none border-current rounded-[6px] font-raleway text-[11.5px] font-bold tracking-[0.04em] text-white cursor-pointer;
+    transition: background-color 0.15s ease;
+}
+
+.btn-contact-submit:hover {
+    @apply bg-territorium-dark-red;
+}
+
+.contact-feedback-ok {
+    @apply mt-3 font-inter text-[12.5px] font-semibold text-territorium-teal;
+}
+
+@media (max-width: 960px) {
+    .contact-grid,
+    .info-inline-grid,
+    .telemovel-group {
+        @apply grid-cols-[1fr];
+    }
+}

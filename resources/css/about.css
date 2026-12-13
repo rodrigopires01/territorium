@@ -1,0 +1,99 @@
+@reference "./app.css";
+
+.about-wrap {
+    @apply flex-1 pt-7 px-[5%] pb-12;
+}
+
+.about-header {
+    @apply mb-5;
+}
+
+.about-header h1 {
+    @apply font-cinzel text-[26px] font-bold text-territorium-red tracking-[0.02em];
+}
+
+.about-card {
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] py-[22px] px-6 mb-[26px];
+}
+
+.about-block {
+    @apply mb-[26px];
+}
+
+.about-section-title {
+    @apply font-cinzel text-[13px] font-bold tracking-[0.04em] mb-3;
+}
+
+.about-section-title.crimson,
+.person-name.crimson {
+    @apply text-territorium-red;
+}
+
+.about-section-title.teal,
+.person-name.teal {
+    @apply text-territorium-teal;
+}
+
+.about-text {
+    @apply font-inter text-[13.5px] leading-[1.55] text-territorium-ink;
+}
+
+.team-grid {
+    @apply grid gap-4;
+}
+
+.team-grid.three-cols {
+    @apply grid-cols-3;
+}
+
+.team-grid.two-cols {
+    @apply grid-cols-2;
+}
+
+.person-card {
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] py-5 px-[22px];
+}
+
+.person-avatar {
+    @apply w-[38px] h-[38px] rounded-[50%] bg-[#F6F3EC] border-[1px] border-solid border-territorium-border mb-[14px];
+}
+
+.person-name {
+    @apply font-cinzel text-[12.5px] font-bold tracking-[0.02em] mb-[6px];
+}
+
+.person-role {
+    @apply font-inter text-[12.5px] leading-[1.4] text-[#4A4441];
+}
+
+.citation-card .about-text {
+    @apply mb-[14px];
+}
+
+.citation-box {
+    @apply flex items-center justify-between gap-4 py-[14px] px-4 bg-territorium-paper border-[1px] border-solid border-territorium-border rounded-[8px];
+}
+
+.citation-box code {
+    @apply font-inter text-[12.5px] leading-[1.5] text-territorium-ink bg-transparent;
+}
+
+.btn-copy-citation {
+    @apply shrink-0 py-[9px] px-[14px] bg-white border-[1.5px] border-solid border-territorium-teal rounded-[6px] font-raleway text-[11px] font-bold tracking-[0.04em] text-territorium-teal cursor-pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-copy-citation:hover {
+    @apply bg-[#FAF6EE] border-territorium-red text-territorium-red;
+}
+
+@media (max-width: 960px) {
+    .team-grid.three-cols,
+    .team-grid.two-cols {
+        @apply grid-cols-[1fr];
+    }
+
+    .citation-box {
+        @apply flex-col items-start;
+    }
+}
