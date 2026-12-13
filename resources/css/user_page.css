@@ -116,6 +116,22 @@
     @apply flex gap-3 flex-wrap;
 }
 
+.btn-panel-outline.is-active {
+    @apply bg-territorium-amber text-white ring-2 ring-offset-2 ring-territorium-amber shadow-sm;
+}
+
+.btn-panel-teal.is-active {
+    @apply bg-[#153B44] ring-2 ring-offset-2 ring-territorium-dark-teal shadow-sm;
+}
+
+.btn-panel-crimson.is-active {
+    @apply bg-territorium-dark-red ring-2 ring-offset-2 ring-territorium-red shadow-sm;
+}
+
+.btn-panel-amber.is-active {
+    @apply bg-[#C48819] ring-2 ring-offset-2 ring-territorium-amber shadow-sm;
+}
+
 @media (max-width: 900px) {
     .area-actions-stack {
         @apply items-start;

@@ -4,10 +4,40 @@
     @vite('resources/css/user_page.css')
 
     <div class="area-wrap">
-        <div class="area-top-bar" style="max-width: 640px; margin: 0 auto 24px;">
+        <div class="area-top-bar">
             <div>
                 <h1>EDITAR PERFIL</h1>
                 <p class="area-subtitle">Consulte e atualize os seus dados de conta.</p>
+            </div>
+
+            @php
+                $role = strtolower(trim((string) (Auth::user()?->role ?? 'researcher')));
+            @endphp
+
+            <div class="area-actions">
+                <a href="{{ route('user.page') }}"
+                   class="btn-panel-outline {{ request()->routeIs('user.page') ? 'is-active' : '' }}">
+                    ÁREA DO UTILIZADOR
+                </a>
+
+                @if(in_array($role, ['editor', 'admin'], true))
+                    <a href="{{ route('editor.page') }}"
+                       class="btn-panel-teal {{ request()->routeIs('editor.page') ? 'is-active' : '' }}">
+                        ÁREA DE EDIÇÃO
+                    </a>
+                @endif
+
+                @if($role === 'admin')
+                    <a href="{{ route('admin.page') }}"
+                       class="btn-panel-crimson {{ request()->routeIs('admin.page') ? 'is-active' : '' }}">
+                        ÁREA DE ADMINISTRAÇÃO
+                    </a>
+                @endif
+
+                <a href="{{ route('profile.edit') }}"
+                   class="btn-panel-amber {{ request()->routeIs('profile.edit') ? 'is-active' : '' }}">
+                    EDITAR PERFIL
+                </a>
             </div>
         </div>
 
@@ -23,7 +53,7 @@
                 <div class="form-group">
                     <label for="firstname">NOME</label>
                     <input id="firstname" name="firstname" type="text"
-                           value="{{ old('firstname', $user->firstname ?? $user->name ?? '') }}" required />
+                           value="{{ old('firstname', $user->firstname ?? $user->username ?? '') }}" required />
                 </div>
 
                 <div class="form-group">

@@ -3,63 +3,90 @@
 namespace App\Http\Controllers;
 
 use App\Models\Issuer;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class IssuerController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    private function authorizeEditor(): void
     {
-        //
+        $role = strtolower(trim((string) Auth::user()?->role));
+        abort_if(!in_array($role, ['editor', 'admin'], true), 403);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): View
     {
-        //
+        $this->authorizeEditor();
+
+        return view('cruds.crud_issuers');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        //
+        $this->authorizeEditor();
+
+        $dados = $this->validateIssuer($request);
+        $issuer = Issuer::create($dados);
+
+        return redirect()
+            ->route('editor.page', ['issuer_id' => $issuer->id])
+            ->with('status', 'Emissor adicionado com sucesso.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Issuer $issuer)
+    public function edit(Issuer $issuer): View
     {
-        //
+        $this->authorizeEditor();
+
+        return view('cruds.crud_issuers', [
+            'issuer' => $issuer,
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Issuer $issuer)
+    public function update(Request $request, Issuer $issuer): RedirectResponse
     {
-        //
+        $this->authorizeEditor();
+
+        $dados = $this->validateIssuer($request);
+        $issuer->update($dados);
+
+        return redirect()
+            ->route('editor.page', ['issuer_id' => $issuer->id])
+            ->with('status', 'Emissor atualizado com sucesso.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Issuer $issuer)
+    public function destroy(Issuer $issuer): RedirectResponse
     {
-        //
+        $this->authorizeEditor();
+
+        $issuer->delete();
+
+        return redirect()
+            ->route('editor.page')
+            ->with('status', 'Emissor removido com sucesso.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Issuer $issuer)
+    private function validateIssuer(Request $request): array
     {
-        //
+        $validated = $request->validate([
+            'issuer'      => ['required', 'string', 'max:255'],
+            'issuer_type' => ['required', 'in:Rei,Nobreza,Clero,Ordem Militar'],
+        ]);
+
+        return [
+            'name' => $validated['issuer'],
+            'type' => $validated['issuer_type'],
+        ];
+    }
+
+    public function delete(Issuer $issuer): View
+    {
+        $this->authorizeEditor();
+
+        return view('cruds.crud_issuers', [
+            'issuer'   => $issuer,
+            'isDelete' => true,
+        ]);
     }
 }
