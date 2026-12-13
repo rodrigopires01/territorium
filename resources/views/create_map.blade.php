@@ -156,12 +156,14 @@
 
     <script>
         window.MAP_CONFIG = {
+            csrfToken: "{{ csrf_token() }}",
             urls: {
                 distritos: "{{ asset('data/districts_iberia.geojson') }}",
                 municipios: "{{ asset('data/municipalities_iberia.geojson') }}",
                 riosPrincipais: "{{ asset('data/main_rivers_iberia.geojson') }}",
                 riosSecundarios: "{{ asset('data/secondary_rivers_iberia.geojson') }}",
-                forais: "{{ asset('data/forais.json') }}"
+                forais: "{{ asset('data/forais.json') }}",
+                registarDownload: "{{ route('downloads.store') }}"
             }
         };
     </script>

@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>TERRITORIUM</title>
-    <link rel="icon" type="/images/png" href="/assets/territorium_logo.png">
+    <link rel="icon" type="image/png" href="/assets/territorium_logo.png">
 
-    <link href="https://googleapis.com/css2?family=Cinzel:wght@400..900&family=Inter:wght@300;400;600;700&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Inter:wght@300;400;600;700&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
     @vite('resources/css/app.css')
 
     <script src="/js/javascript.js"></script>
-
 </head>
 <body>
 
@@ -48,7 +48,6 @@
                 <a href="/register" class="btn-registar">REGISTAR</a>
             @endauth
         </div>
-
     </div>
 </header>
 
