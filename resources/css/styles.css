@@ -239,3 +239,94 @@ body {
 .citation-toast-copy {
     @apply bg-territorium-red text-white border-none border-current rounded-[6px] py-[7px] px-3 text-[11px] font-bold cursor-pointer;
 }
+
+/* Ajustes para ecrãs mais estreitos */
+@media (max-width: 1300px) {
+    .header {
+        @apply flex-wrap justify-center gap-4;
+    }
+
+    .menu-area {
+        @apply flex-wrap justify-center gap-4 min-w-0;
+    }
+
+    .nav,
+    .auth {
+        @apply flex-wrap justify-center;
+    }
+
+    .btn-area-pessoal {
+        @apply whitespace-normal text-center;
+        overflow-wrap: anywhere;
+    }
+
+    .footer-top {
+        @apply flex-wrap gap-3;
+    }
+}
+
+@media (max-width: 650px) {
+    .menu-area {
+        @apply flex-col w-full;
+    }
+
+    .nav {
+        @apply gap-x-4 gap-y-3;
+    }
+
+    .footer,
+    .footer-top {
+        @apply text-center;
+    }
+
+    .footer-links {
+        @apply leading-[2];
+    }
+
+    .footer-links a {
+        @apply inline-block;
+    }
+
+    .home-grid {
+        @apply py-6 gap-6;
+    }
+
+    .esquerda h1 {
+        @apply text-[25px];
+    }
+
+    .cards {
+        @apply gap-3;
+    }
+
+    .card {
+        @apply p-3 min-w-0;
+        overflow-wrap: anywhere;
+    }
+
+    .card strong {
+        @apply text-[26px];
+    }
+
+    .direita {
+        @apply min-h-[280px];
+    }
+
+    .main-registo,
+    .main-login {
+        @apply py-6;
+    }
+
+    .registo-card,
+    .login-card {
+        @apply py-6 px-4;
+    }
+
+    .citation-toast {
+        @apply right-4 bottom-4 max-h-[85vh] overflow-y-auto;
+    }
+
+    .citation-toast-actions {
+        @apply flex-wrap;
+    }
+}

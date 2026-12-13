@@ -97,3 +97,15 @@
         @apply flex-col items-start;
     }
 }
+
+.citation-box code {
+    overflow-wrap: anywhere;
+    @apply min-w-0;
+}
+
+@media (max-width: 650px) {
+    .about-card,
+    .person-card {
+        @apply px-4;
+    }
+}

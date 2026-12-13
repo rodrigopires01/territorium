@@ -107,3 +107,29 @@
         @apply flex-1;
     }
 }
+
+.admin-card,
+.perm-user-info,
+.perm-controls {
+    @apply min-w-0;
+}
+
+.perm-user-info,
+.global-feed-item {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+    .admin-card,
+    .perm-row {
+        @apply px-4;
+    }
+
+    .perm-controls {
+        @apply flex-col items-stretch;
+    }
+
+    .perm-select {
+        @apply min-w-0 w-full;
+    }
+}

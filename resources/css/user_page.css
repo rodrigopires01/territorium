@@ -137,3 +137,34 @@
         @apply items-start;
     }
 }
+
+.area-actions,
+.area-actions-row,
+.area-actions-stack {
+    @apply min-w-0 max-w-full;
+}
+
+.stat-card,
+.history-card,
+.history-item {
+    @apply min-w-0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+    .area-actions,
+    .area-actions-row,
+    .area-actions-stack {
+        @apply w-full;
+    }
+
+    .area-actions a,
+    .area-actions-row a {
+        @apply whitespace-normal text-center;
+    }
+
+    .history-card,
+    .stat-card {
+        @apply px-4;
+    }
+}
