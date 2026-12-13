@@ -3,56 +3,63 @@
 @section('content')
     @vite('resources/css/user_page.css')
 
-    {{--
-    @php
-        $role = strtolower(trim((string) (Auth::user()->role ?? 'user')));
-        $hasPrivilegedAccess = in_array($role, ['editor', 'admin'], true);
-    @endphp
-    --}}
-
     <div class="area-wrap">
         <div class="area-top-bar">
             <div>
                 <h1>ÁREA PESSOAL DO UTILIZADOR</h1>
                 <p class="area-subtitle">
-                    Sessão iniciada como {{ Auth::user()->firstname ?? Auth::user()->name ?? 'Utilizador' }} {{ Auth::user()->lastname ?? '' }}
+                    Sessão iniciada como {{ Auth::user()->firstname ?? Auth::user()->username ?? 'Utilizador' }} {{ Auth::user()->lastname ?? '' }}
                 </p>
             </div>
 
-            <div class="area-actions-row">
-                <a href="{{ route('editor.page') }}" class="btn-panel-teal">ÁREA DE EDIÇÃO</a>
-                <a href="{{ route('admin.page') }}" class="btn-panel-crimson">ÁREA DE ADMINISTRAÇÂO</a>
-                <a href="{{ url('/profile') }}" class="btn-panel-amber">EDITAR PERFIL</a>
-            </div>
+            @php
+                $role = strtolower(trim((string) (Auth::user()?->role ?? 'researcher')));
+            @endphp
 
-                {{--
-                @if($hasPrivilegedAccess)
-                    <div class="area-actions-row">
-                        @if(in_array($role, ['editor', 'admin'], true))
-                            <a href="{{ route('editor.page') }}" class="btn-panel-teal">IR PARA ÁREA DE EDIÇÃO</a>
-                        @endif
+            <div class="area-actions">
+                <a href="{{ route('user.page') }}"
+                   class="btn-panel-outline {{ request()->routeIs('user.page') ? 'is-active' : '' }}">
+                    ÁREA DO UTILIZADOR
+                </a>
 
-                        @if($role === 'admin')
-                            <a href="{{ route('admin.page') }}" class="btn-panel-crimson">IR PARA ÁREA DE ADMINISTRAÇÃO</a>
-                        @endif
-                    </div>
+                @if(in_array($role, ['editor', 'admin'], true))
+                    <a href="{{ route('editor.page') }}"
+                       class="btn-panel-teal {{ request()->routeIs('editor.page') ? 'is-active' : '' }}">
+                        ÁREA DE EDIÇÃO
+                    </a>
                 @endif
-                --}}
+
+                @if($role === 'admin')
+                    <a href="{{ route('admin.page') }}"
+                       class="btn-panel-crimson {{ request()->routeIs('admin.page') ? 'is-active' : '' }}">
+                        ÁREA DE ADMINISTRAÇÃO
+                    </a>
+                @endif
+
+                <a href="{{ route('profile.edit') }}"
+                   class="btn-panel-amber {{ request()->routeIs('profile.edit') ? 'is-active' : '' }}">
+                    EDITAR PERFIL
+                </a>
+            </div>
         </div>
+
+        @if(session('status'))
+            <div class="contact-feedback-ok mb-4">{{ session('status') }}</div>
+        @endif
 
         <div class="stats-grid">
             <div class="stat-card">
-                <strong class="stat-number">{{ $totalDownloads ?? 18 }}</strong>
+                <strong class="stat-number">{{ number_format($totalDownloads ?? 0, 0, ',', '.') }}</strong>
                 <span class="stat-label">TOTAL DE DOWNLOADS</span>
             </div>
 
             <div class="stat-card">
-                <strong class="stat-number">{{ $totalMapas ?? 10 }}</strong>
+                <strong class="stat-number">{{ number_format($totalMapas ?? 0, 0, ',', '.') }}</strong>
                 <span class="stat-label">MAPAS (PNG / SVG)</span>
             </div>
 
             <div class="stat-card">
-                <strong class="stat-number">{{ $totalDados ?? 8 }}</strong>
+                <strong class="stat-number">{{ number_format($totalDados ?? 0, 0, ',', '.') }}</strong>
                 <span class="stat-label">DATASETS (CSV / XLS)</span>
             </div>
         </div>
@@ -69,47 +76,11 @@
                         <span class="history-dot">•</span>
                         <span>{{ $item['filtro'] }}</span>
                         <span class="history-dot">•</span>
-                        <a href="{{ $item['url'] ?? url('/create_map') }}" class="history-link">Transferir Novamente</a>
+                        <a href="{{ $item['url'] ?? route('create_map') }}" class="history-link">Transferir Novamente</a>
                     </div>
                 @empty
                     <div class="history-item">
-                        <span>17/11/2026</span>
-                        <span class="history-dot">•</span>
-                        <span>Prancha Cartográfica (PNG)</span>
-                        <span class="history-dot">•</span>
-                        <span>Outorgante: D. Manuel I</span>
-                        <span class="history-dot">•</span>
-                        <a href="{{ url('/create_map') }}" class="history-link">Transferir Novamente</a>
-                    </div>
-
-                    <div class="history-item">
-                        <span>16/11/2026</span>
-                        <span class="history-dot">•</span>
-                        <span>Dados do Mapa (CSV)</span>
-                        <span class="history-dot">•</span>
-                        <span>Distrito: Coimbra</span>
-                        <span class="history-dot">•</span>
-                        <a href="{{ url('/create_map') }}" class="history-link">Transferir Novamente</a>
-                    </div>
-
-                    <div class="history-item">
-                        <span>17/11/2026</span>
-                        <span class="history-dot">•</span>
-                        <span>Prancha Cartográfica (PNG)</span>
-                        <span class="history-dot">•</span>
-                        <span>Outorgante: D. Manuel I</span>
-                        <span class="history-dot">•</span>
-                        <a href="{{ url('/create_map') }}" class="history-link">Transferir Novamente</a>
-                    </div>
-
-                    <div class="history-item">
-                        <span>16/11/2026</span>
-                        <span class="history-dot">•</span>
-                        <span>Dados do Mapa (CSV)</span>
-                        <span class="history-dot">•</span>
-                        <span>Distrito: Coimbra</span>
-                        <span class="history-dot">•</span>
-                        <a href="{{ url('/create_map') }}" class="history-link">Transferir Novamente</a>
+                        <span>Ainda não efetuaste nenhum download de mapas ou datasets.</span>
                     </div>
                 @endforelse
             </div>

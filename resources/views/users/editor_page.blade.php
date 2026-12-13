@@ -4,162 +4,221 @@
     @vite('resources/css/user_page.css')
     @vite('resources/css/editor_page.css')
 
+    @php
+        $role = strtolower(trim((string) (Auth::user()?->role ?? 'researcher')));
+    @endphp
+
     <div class="area-wrap">
         <div class="area-top-bar">
             <div>
                 <h1>ÁREA PESSOAL DO EDITOR</h1>
                 <p class="area-subtitle">
-                    Sessão iniciada como {{ Auth::user()->firstname ?? Auth::user()->name ?? 'Editor' }} {{ Auth::user()->lastname ?? '' }}
+                    Sessão iniciada como {{ Auth::user()->firstname ?? Auth::user()->username ?? 'Editor' }} {{ Auth::user()->lastname ?? '' }}
                 </p>
             </div>
 
             <div class="area-actions">
-                <a href="{{ route('user.page') }}" class="btn-panel-outline">ÁREA DO UTILIZADOR</a>
-                <a href="{{ route('admin.page') }}" class="btn-panel-crimson">ÁREA DE ADMINISTRAÇÃO</a>
+                <a href="{{ route('user.page') }}"
+                   class="btn-panel-outline {{ request()->routeIs('user.page') ? 'is-active' : '' }}">
+                    ÁREA DO UTILIZADOR
+                </a>
+
+                @if(in_array($role, ['editor', 'admin'], true))
+                    <a href="{{ route('editor.page') }}"
+                       class="btn-panel-teal {{ request()->routeIs('editor.page') ? 'is-active' : '' }}">
+                        ÁREA DE EDIÇÃO
+                    </a>
+                @endif
+
+                @if($role === 'admin')
+                    <a href="{{ route('admin.page') }}"
+                       class="btn-panel-crimson {{ request()->routeIs('admin.page') ? 'is-active' : '' }}">
+                        ÁREA DE ADMINISTRAÇÃO
+                    </a>
+                @endif
+
+                <a href="{{ route('profile.edit') }}"
+                   class="btn-panel-amber {{ request()->routeIs('profile.edit') ? 'is-active' : '' }}">
+                    EDITAR PERFIL
+                </a>
             </div>
         </div>
+
+        @if(session('status'))
+            <div class="admin-feedback-ok" style="margin-bottom: 1rem;">{{ session('status') }}</div>
+        @endif
 
         {{-- 4 Cartões de Estatísticas --}}
         <div class="editor-stats-grid">
             <div class="stat-card">
-                <strong class="stat-number">{{ $totalForais ?? 428 }}</strong>
+                <strong class="stat-number">{{ number_format($totalForais ?? 0, 0, ',', '.') }}</strong>
                 <span class="stat-label">FORAIS REGISTADOS</span>
             </div>
             <div class="stat-card">
-                <strong class="stat-number">{{ $totalLocalidades ?? 312 }}</strong>
+                <strong class="stat-number">{{ number_format($totalLocalidades ?? 0, 0, ',', '.') }}</strong>
                 <span class="stat-label">LOCALIDADES</span>
             </div>
             <div class="stat-card">
-                <strong class="stat-number">{{ $totalEmissores ?? 46 }}</strong>
+                <strong class="stat-number">{{ number_format($totalEmissores ?? 0, 0, ',', '.') }}</strong>
                 <span class="stat-label">EMISSORES (ISSUERS)</span>
             </div>
             <div class="stat-card">
-                <strong class="stat-number">{{ $minhasEdicoes ?? 29 }}</strong>
+                <strong class="stat-number">{{ number_format($minhasEdicoes ?? 0, 0, ',', '.') }}</strong>
                 <span class="stat-label">AS MINHAS EDIÇÕES</span>
             </div>
         </div>
 
-        {{-- 1. CRUD DE FORAIS --}}
+        {{-- 1. GESTÃO DE FORAIS --}}
         <section class="editor-card">
             <div class="editor-card-header">
-                <h2>1. GESTÃO DE FORAIS (TITLE -- YEAR)</h2>
+                <h2>1. GESTÃO DE FORAIS</h2>
                 <a href="{{ route('editor.forais.create') }}" class="btn-panel-crimson">ADICIONAR FORAL</a>
             </div>
 
-            <div class="crud-row">
-                <label>VER FORAL:</label>
-                <select class="crud-select">
-                    <option>Foral de Coimbra -- 1179</option>
-                </select>
-                <button type="button" class="btn-teal-sm">VER</button>
-            </div>
+            <form method="GET" action="{{ route('editor.page') }}" class="crud-row">
+                @if($selectedLocality)<input type="hidden" name="locality_id" value="{{ $selectedLocality->id }}">@endif
+                @if($selectedIssuer)<input type="hidden" name="issuer_id" value="{{ $selectedIssuer->id }}">@endif
 
-            <div class="crud-row">
-                <label>EDITAR FORAL:</label>
-                <select class="crud-select">
-                    <option>Selecionar foral (title -- year)...</option>
+                <label for="ver_foral_id">FORAL:</label>
+                <select id="ver_foral_id" name="foral_id" class="crud-select" onchange="this.form.submit()" @disabled($forais->isEmpty())>
+                    <option value="">Selecionar foral...</option>
+                    @foreach($forais as $f)
+                        <option value="{{ $f->id }}" @selected($selectedForal?->id === $f->id)>
+                            {{ $f->title ?? 'Foral #' . $f->id }} -- {{ $f->year ?? 's/d' }}
+                        </option>
+                    @endforeach
                 </select>
-                <button type="button" class="btn-gold-sm">EDITAR</button>
-            </div>
+            </form>
 
-            <div class="crud-row">
-                <label>APAGAR FORAL:</label>
-                <select class="crud-select">
-                    <option>Selecionar foral (title -- year)...</option>
-                </select>
-                <button type="button" class="btn-crimson-sm">APAGAR</button>
-            </div>
+            @if($selectedForal)
+                @php
+                    $ultimoAutor = $selectedForal->editedUser ?? $selectedForal->createdUser;
+                    $nomeAutor = $ultimoAutor
+                        ? trim("{$ultimoAutor->firstname} {$ultimoAutor->lastname}")
+                        : 'Sistema';
+                @endphp
+                <div class="ficha-box">
+                    <div class="ficha-title">
+                        FICHA SELECIONADA: {{ mb_strtoupper($selectedForal->title ?? 'Foral #' . $selectedForal->id) }} -- {{ $selectedForal->year ?? 's/d' }}
+                    </div>
+                    <div class="ficha-meta">
+                        <strong>Localidade: {{ $selectedForal->locality?->locality ?? '—' }} (Distrito de {{ $selectedForal->locality?->current_district ?? '—' }})</strong> |
+                        <strong>Emissor: {{ $selectedForal->issuer?->name ?? '—' }} ({{ $selectedForal->issuer?->type ?? '—' }})</strong> |
+                        <strong>Data: {{ $selectedForal->date ?? $selectedForal->year ?? '—' }}</strong>
+                    </div>
+                    <div class="ficha-sub">
+                        Fonte Documental: {{ $selectedForal->source ?: 'Não especificada' }}
+                        @if($selectedForal->summary || $selectedForal->transcription)
+                            • {{ \Illuminate\Support\Str::limit($selectedForal->summary ?: $selectedForal->transcription, 130) }}
+                        @endif
+                    </div>
+                    <div class="ficha-foot">
+                        Coordenadas: {{ $selectedForal->locality?->latitude ?? '—' }}, {{ $selectedForal->locality?->longitude ?? '—' }}
+                        • Última revisão: {{ $selectedForal->updated_at?->format('d/m/Y H:i') ?? '—' }} por {{ $nomeAutor }}
+                    </div>
 
-            <div class="ficha-box">
-                <div class="ficha-title">FICHA SELECIONADA: FORAL DE COIMBRA -- 1179</div>
-                <div class="ficha-meta">
-                    <strong>Localidade: Coimbra (Distrito de Coimbra)</strong> |
-                    <strong>Emissor: D. Afonso Henriques (Rei / Coroa)</strong> |
-                    <strong>Data: 1179-05-01</strong>
+                    <div style="display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end;">
+                        <a href="{{ route('editor.forais.edit', $selectedForal) }}" class="btn-gold-sm" style="text-decoration: none;">
+                            EDITAR
+                        </a>
+                        <a href="{{ route('editor.forais.delete', $selectedForal) }}" class="btn-crimson-sm" style="text-decoration: none;">
+                            APAGAR
+                        </a>
+                    </div>
                 </div>
-                <div class="ficha-sub">
-                    Fonte Documental: ANTT, Gaveta 15, mç. 3, n.º 12 • Palavras-chave: portagem, concelho, foro, privilégio.
-                </div>
-                <div class="ficha-foot">
-                    Coordenadas: 40.2033, -8.4103 • Última revisão: Hoje às 11:42 por {{ Auth::user()->firstname ?? 'Editor' }} {{ Auth::user()->lastname ?? '' }}
-                </div>
-            </div>
+            @endif
         </section>
 
-        {{-- 2. CRUD LOCALIDADES e 3. CRUD EMISSOR --}}
+        {{-- 2. GESTÃO DE LOCALIDADES e 3. GESTÃO DE EMISSOR --}}
         <div class="editor-two-cols">
+            {{-- 2. LOCALIDADES --}}
             <section class="editor-card">
                 <div class="editor-card-header">
-                    <h2>2. GESTÃO DE LOCALIDADES (NAME)</h2>
+                    <h2>2. GESTÃO DE LOCALIDADES</h2>
                     <a href="{{ route('editor.localidades.create') }}" class="btn-panel-amber">ADICIONAR LOCALIDADE</a>
                 </div>
 
-                <div class="crud-row">
-                    <label>VER:</label>
-                    <select class="crud-select">
-                        <option>Montemor-o-Velho</option>
-                    </select>
-                    <button type="button" class="btn-teal-sm">VER</button>
-                </div>
+                <form method="GET" action="{{ route('editor.page') }}" class="crud-row">
+                    @if($selectedForal)<input type="hidden" name="foral_id" value="{{ $selectedForal->id }}">@endif
+                    @if($selectedIssuer)<input type="hidden" name="issuer_id" value="{{ $selectedIssuer->id }}">@endif
 
-                <div class="crud-row">
-                    <label>EDITAR:</label>
-                    <select class="crud-select">
-                        <option>Selecionar localidade (name)...</option>
+                    <label for="ver_locality_id">LOCALIDADE:</label>
+                    <select id="ver_locality_id" name="locality_id" class="crud-select" onchange="this.form.submit()" @disabled($localidades->isEmpty())>
+                        <option value="">Selecionar localidade...</option>
+                        @foreach($localidades as $loc)
+                            <option value="{{ $loc->id }}" @selected($selectedLocality?->id === $loc->id)>
+                                {{ $loc->locality }}
+                            </option>
+                        @endforeach
                     </select>
-                    <button type="button" class="btn-gold-sm">EDITAR</button>
-                </div>
+                </form>
 
-                <div class="crud-row">
-                    <label>APAGAR:</label>
-                    <select class="crud-select">
-                        <option>Selecionar localidade (name)...</option>
-                    </select>
-                    <button type="button" class="btn-crimson-sm">APAGAR</button>
-                </div>
+                @if($selectedLocality)
+                    <div class="ficha-box">
+                        <div class="ficha-title">LOCALIDADE: {{ mb_strtoupper($selectedLocality->locality) }}</div>
+                        <div class="ficha-meta">
+                            <strong>Distrito Atual: {{ $selectedLocality->current_district }}</strong>
+                            @if($selectedLocality->municipality && $selectedLocality->municipality !== $selectedLocality->locality)
+                                • Concelho: {{ $selectedLocality->municipality }}
+                            @endif
+                        </div>
+                        <div class="ficha-foot">
+                            Coordenadas GPS: {{ $selectedLocality->latitude }}, {{ $selectedLocality->longitude }}
+                            • {{ $selectedLocality->forais_count }} {{ $selectedLocality->forais_count === 1 ? 'Foral associado' : 'Forais associados' }}
+                        </div>
 
-                <div class="ficha-box">
-                    <div class="ficha-title">LOCALIDADE: MONTEMOR-O-VELHO</div>
-                    <div class="ficha-meta"><strong>Distrito Atual: Coimbra</strong></div>
-                    <div class="ficha-foot">Coordenadas GPS: 40.1758, -8.6836 • 2 Forais associados</div>
-                </div>
+                        <div style="display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end;">
+                            <a href="{{ route('editor.localidades.edit', $selectedLocality) }}" class="btn-gold-sm" style="text-decoration: none;">
+                                EDITAR
+                            </a>
+                            <a href="{{ route('editor.localidades.delete', $selectedLocality) }}" class="btn-crimson-sm" style="text-decoration: none;">
+                                APAGAR
+                            </a>
+                        </div>
+                    </div>
+                @endif
             </section>
 
+            {{-- 3. EMISSORES --}}
             <section class="editor-card">
                 <div class="editor-card-header">
-                    <h2>3. GESTÃO DE EMISSOR (ISSUER)</h2>
+                    <h2>3. GESTÃO DE EMISSOR</h2>
                     <a href="{{ route('editor.emissores.create') }}" class="btn-panel-teal">ADICIONAR EMISSOR</a>
                 </div>
 
-                <div class="crud-row">
-                    <label>VER:</label>
-                    <select class="crud-select">
-                        <option>Ordem de Santiago</option>
-                    </select>
-                    <button type="button" class="btn-teal-sm">VER</button>
-                </div>
+                <form method="GET" action="{{ route('editor.page') }}" class="crud-row">
+                    @if($selectedForal)<input type="hidden" name="foral_id" value="{{ $selectedForal->id }}">@endif
+                    @if($selectedLocality)<input type="hidden" name="locality_id" value="{{ $selectedLocality->id }}">@endif
 
-                <div class="crud-row">
-                    <label>EDITAR:</label>
-                    <select class="crud-select">
-                        <option>Selecionar emissor (issuer)...</option>
+                    <label for="ver_issuer_id">EMISSOR:</label>
+                    <select id="ver_issuer_id" name="issuer_id" class="crud-select" onchange="this.form.submit()" @disabled($emissores->isEmpty())>
+                        <option value="">Selecionar emissor...</option>
+                        @foreach($emissores as $em)
+                            <option value="{{ $em->id }}" @selected($selectedIssuer?->id === $em->id)>
+                                {{ $em->name }}
+                            </option>
+                        @endforeach
                     </select>
-                    <button type="button" class="btn-gold-sm">EDITAR</button>
-                </div>
+                </form>
 
-                <div class="crud-row">
-                    <label>APAGAR:</label>
-                    <select class="crud-select">
-                        <option>Selecionar emissor (issuer)...</option>
-                    </select>
-                    <button type="button" class="btn-crimson-sm">APAGAR</button>
-                </div>
+                @if($selectedIssuer)
+                    <div class="ficha-box">
+                        <div class="ficha-title">EMISSOR: {{ mb_strtoupper($selectedIssuer->name) }}</div>
+                        <div class="ficha-meta"><strong>Tipologia: {{ $selectedIssuer->type }}</strong></div>
+                        <div class="ficha-foot">
+                            Total de cartas outorgadas na base: {{ $selectedIssuer->forais_count }} {{ $selectedIssuer->forais_count === 1 ? 'foral' : 'forais' }}
+                        </div>
 
-                <div class="ficha-box">
-                    <div class="ficha-title">EMISSOR: ORDEM DE SANTIAGO</div>
-                    <div class="ficha-meta"><strong>Tipologia: Ordens Militares</strong></div>
-                    <div class="ficha-foot">Total de cartas outorgadas na base: 14 forais</div>
-                </div>
+                        <div style="display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end;">
+                            <a href="{{ route('editor.emissores.edit', $selectedIssuer) }}" class="btn-gold-sm" style="text-decoration: none;">
+                                EDITAR
+                            </a>
+                            <a href="{{ route('editor.emissores.delete', $selectedIssuer) }}" class="btn-crimson-sm" style="text-decoration: none;">
+                                APAGAR
+                            </a>
+                        </div>
+                    </div>
+                @endif
             </section>
         </div>
 
@@ -168,29 +227,34 @@
             <h2 class="history-title">HISTÓRICO RECENTE DAS MINHAS EDIÇÕES</h2>
 
             <div class="history-list">
-                <div class="edit-history-item">
-                    <div class="edit-history-left">
-                        <span class="badge-update">ATUALIZAÇÃO</span>
-                        <span>Foral de Coimbra -- 1179 — Corrigidas coordenadas geográficas e transcrição diplomática</span>
+                @forelse($minhasEdicoesLista as $item)
+                    @php
+                        $foiAtualizado = $item->edited_user_id !== null
+                            || ($item->updated_at && $item->created_at && $item->updated_at->gt($item->created_at));
+                    @endphp
+                    <div class="edit-history-item">
+                        <div class="edit-history-left">
+                            @if($foiAtualizado)
+                                <span class="badge-update">ATUALIZAÇÃO</span>
+                            @else
+                                <span class="badge-create">CRIAÇÃO</span>
+                            @endif
+                            <span>
+                                {{ $item->title ?? 'Foral #' . $item->id }} -- {{ $item->year ?? 's/d' }}
+                                @if($item->locality)
+                                    ({{ $item->locality->locality }})
+                                @endif
+                            </span>
+                        </div>
+                        <span class="edit-history-time">{{ $item->updated_at?->format('d/m/Y H:i') ?? '—' }}</span>
                     </div>
-                    <span class="edit-history-time">Hoje, 11:42</span>
-                </div>
-
-                <div class="edit-history-item">
-                    <div class="edit-history-left">
-                        <span class="badge-create">CRIAÇÃO</span>
-                        <span>Localidade: Montemor-o-Velho (Distrito de Coimbra)</span>
+                @empty
+                    <div class="edit-history-item">
+                        <div class="edit-history-left">
+                            <span>Ainda não tens edições ou criações registadas.</span>
+                        </div>
                     </div>
-                    <span class="edit-history-time">Ontem, 17:15</span>
-                </div>
-
-                <div class="edit-history-item">
-                    <div class="edit-history-left">
-                        <span class="badge-update">ATUALIZAÇÃO</span>
-                        <span>Emissor: Ordem de Santiago — Atualizada tipologia institucional</span>
-                    </div>
-                    <span class="edit-history-time">18/11/2026</span>
-                </div>
+                @endforelse
             </div>
         </section>
     </div>

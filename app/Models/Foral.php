@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Foral extends Model
 {
-    protected $table = 'forais';
+    protected $table = 'forals';
 
     protected $fillable = [
         'created_user_id',
