@@ -1,0 +1,241 @@
+@layer base {
+    * {
+        @apply box-border m-0 p-0;
+    }
+}
+
+html {
+    @apply scroll-smooth;
+    scrollbar-width: none;
+    @apply flex-1;
+}
+
+body {
+    @apply font-inter bg-territorium-paper text-territorium-ink flex flex-col min-h-screen;
+}
+
+/* Cabeçalho */
+.header {
+    @apply bg-white;
+    border-bottom: 1px solid #E5DEC9;
+    @apply font-cinzel py-4 px-[5%] flex justify-between items-center;
+}
+
+.logo {
+    @apply flex items-center gap-[10px] no-underline font-cinzel text-[20px] font-bold text-territorium-red;
+}
+
+.logo img {
+    @apply h-9 w-auto;
+}
+
+.menu-area {
+    @apply flex items-center gap-8;
+}
+
+.nav {
+    @apply flex gap-6;
+}
+
+.nav a {
+    @apply no-underline font-cinzel text-territorium-teal text-[13px] font-bold;
+}
+
+.auth {
+    @apply flex items-center gap-3;
+}
+
+.btn-login,
+.btn-registar,
+.btn-sair,
+.btn-cta,
+.btn-submit {
+    @apply font-raleway font-bold no-underline rounded-[6px];
+}
+
+.btn-login {
+    @apply py-2 px-5 border-[1.5px] border-solid border-territorium-teal text-territorium-teal text-[12px];
+}
+
+.btn-registar {
+    @apply py-2 px-5 bg-territorium-gold text-white text-[12px];
+}
+
+.btn-area-pessoal {
+    @apply py-[10px] px-[18px] rounded-[6px] font-raleway text-[11px] font-bold tracking-[0.04em] no-underline text-white whitespace-nowrap bg-territorium-amber;
+}
+
+.btn-area-pessoal:hover {
+    @apply bg-[#C48819];
+}
+
+.btn-sair {
+    @apply py-[9px] px-[26px] bg-white border-[1.5px] border-solid border-territorium-red text-territorium-red text-[12px] cursor-pointer;
+}
+
+/* Contentor Geral (layouts/main.blade.php) */
+.main {
+    @apply flex-1 flex flex-col;
+}
+
+/* Grelha da Landing Page (welcome.blade.php) */
+.home-grid {
+    @apply flex-1 grid grid-cols-[1fr_1.2fr] gap-10 py-10 px-[5%] items-center;
+}
+
+.esquerda h1 {
+    @apply font-cinzel text-territorium-red text-[34px] font-bold leading-[1.2] mb-3;
+}
+
+.subtitulo {
+    @apply text-[15px] leading-[1.5] mb-7 max-w-[450px];
+}
+
+.cards {
+    @apply grid grid-cols-[1fr_1fr] gap-4 mb-7;
+}
+
+.card {
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[10px] p-5 flex flex-col gap-2;
+}
+
+.card strong {
+    @apply font-cinzel text-[32px] font-bold text-territorium-red;
+}
+
+.card span {
+    @apply font-cinzel text-[11px] font-bold text-territorium-teal leading-[1.4];
+}
+
+.btn-cta {
+    @apply block w-full my-0 mx-auto p-4 bg-territorium-red text-white text-center text-[14px] rounded-[8px];
+}
+
+/* Área do Mapa */
+.direita {
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] p-3 h-full min-h-115 flex;
+}
+
+.mapa-placeholder {
+    @apply flex-1 bg-[#B4C3C7] rounded-[8px] flex items-center justify-center font-cinzel text-territorium-teal font-bold text-[16px] text-center p-5;
+}
+
+/* Páginas Centradas (Registo e Login) */
+.main-registo, .main-login{
+    @apply flex-1 flex justify-center items-center py-12 px-[5%];
+}
+
+.registo-card, .login-card {
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] w-full max-w-130 py-10 px-12;
+}
+
+.registo-card h1, .login-card h1 {
+    @apply font-cinzel text-territorium-red text-[22px] font-bold text-center mb-7;
+}
+
+.form-group {
+    @apply mb-[18px];
+}
+
+.form-group label {
+    @apply block text-[11px] font-bold text-territorium-teal mb-[6px];
+}
+
+.form-group input,
+.form-group select {
+    @apply w-full py-3 px-[14px] bg-territorium-paper border-[1px] border-solid border-territorium-border rounded-[6px] font-inter text-[14px] text-territorium-ink;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    @apply outline-none border-territorium-teal;
+}
+
+.btn-submit {
+    @apply w-full p-[14px] mt-[10px] bg-territorium-gold text-white border-none border-current text-[13px] cursor-pointer;
+}
+
+/* Rodapé */
+.footer {
+    @apply bg-white;
+    border-top: 1px solid #E5DEC9;
+    @apply py-5 px-[5%];
+}
+
+.footer-top {
+    @apply flex justify-between items-center mb-[10px];
+}
+
+.footer-titulo {
+    @apply font-cinzel text-[13px] font-bold text-territorium-red;
+}
+
+.footer-links {
+    @apply text-[11px] text-territorium-border;
+}
+
+.footer-links a {
+    @apply no-underline font-cinzel text-territorium-teal font-bold my-0 mx-[6px];
+}
+
+.copyright {
+    @apply text-[12px] text-territorium-ink;
+}
+
+/* Responsivo */
+@media (max-width: 850px) {
+    .home-grid {
+        @apply grid-cols-[1fr];
+    }
+
+    .header,
+    .footer-top {
+        @apply flex-col gap-[15px];
+    }
+
+    .registo-card {
+        @apply py-[30px] px-6;
+    }
+}
+.citation-toast {
+    @apply hidden fixed right-6 bottom-6 z-[9999];
+    width: min(440px, calc(100vw - 32px));
+    @apply bg-territorium-dark-teal text-white border-[1px] border-solid border-territorium-border rounded-[10px] py-4 px-[18px];
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+.citation-toast.show {
+    @apply block;
+}
+
+.citation-toast-header {
+    @apply flex justify-between items-center mb-[6px];
+}
+
+.citation-toast-title {
+    @apply font-cinzel text-[12px] font-bold tracking-[0.05em] text-territorium-cream;
+}
+
+.citation-toast-close {
+    @apply bg-transparent border-none border-current text-white text-[15px] cursor-pointer py-0 px-1;
+}
+
+.citation-toast-desc {
+    @apply mt-0 mr-0 mb-2 ml-0 text-[12px] leading-[1.4] text-[#F3EFE6];
+}
+
+.citation-toast-quote {
+    @apply bg-[rgba(255,_255,_255,_0.12)] border-[1px] border-solid border-[rgba(229,_222,_201,_0.35)] rounded-[6px] py-[10px] px-3 text-[12px] leading-[1.45] text-white mb-3;
+}
+
+.citation-toast-actions {
+    @apply flex justify-between items-center gap-3;
+}
+
+.citation-toast-link {
+    @apply text-[11.5px] text-territorium-cream underline;
+}
+
+.citation-toast-copy {
+    @apply bg-territorium-red text-white border-none border-current rounded-[6px] py-[7px] px-3 text-[11px] font-bold cursor-pointer;
+}

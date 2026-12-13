@@ -6,8 +6,8 @@
             <h1>CRIAR CONTA</h1>
 
             @if ($errors->any())
-                <div style="background: #fde8e8; color: #8B2628; padding: 12px; border-radius: 6px; margin-bottom: 18px; font-size: 13px;">
-                    <ul style="margin-left: 18px;">
+                <div class="bg-[#fde8e8] text-territorium-red p-3 rounded-[6px] mb-[18px] text-[13px]">
+                    <ul class="ml-[18px]">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach

@@ -8,7 +8,7 @@
     <link rel="icon" type="/images/png" href="/assets/territorium_logo.png">
 
     <link href="https://googleapis.com/css2?family=Cinzel:wght@400..900&family=Inter:wght@300;400;600;700&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    @vite('resources/css/app.css')
 
     <script src="/js/javascript.js"></script>
 

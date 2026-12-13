@@ -1,0 +1,123 @@
+@reference "./app.css";
+
+.area-wrap {
+    @apply flex-1 pt-8 px-[5%] pb-14;
+}
+
+.area-top-bar {
+    @apply flex justify-between items-start gap-5 mb-6;
+}
+
+.area-top-bar h1 {
+    @apply font-cinzel text-[26px] font-bold text-territorium-red tracking-[0.02em] mb-1;
+}
+
+.area-subtitle {
+    @apply font-inter text-[13.5px] text-territorium-teal;
+}
+
+.area-actions {
+    @apply flex gap-3 flex-wrap;
+}
+
+.btn-panel-amber,
+.btn-panel-teal,
+.btn-panel-crimson {
+    @apply py-[10px] px-[18px] rounded-[6px] font-raleway text-[11px] font-bold tracking-[0.04em] no-underline text-white whitespace-nowrap;
+}
+
+.btn-panel-amber {
+    @apply bg-territorium-amber;
+}
+
+.btn-panel-amber:hover {
+    @apply bg-[#C48819];
+}
+
+.btn-panel-teal {
+    @apply bg-territorium-dark-teal;
+}
+
+.btn-panel-teal:hover {
+    @apply bg-[#153B44];
+}
+
+.btn-panel-crimson {
+    @apply bg-territorium-red;
+}
+
+.btn-panel-crimson:hover {
+    @apply bg-territorium-dark-red;
+}
+
+.btn-panel-outline {
+    @apply bg-white text-territorium-amber border-[1.5px] border-solid border-territorium-amber rounded-[6px] py-[9px] px-4 font-raleway text-[11px] font-bold no-underline;
+}
+
+.stats-grid {
+    @apply grid grid-cols-3 gap-[22px] mb-7;
+}
+
+.stat-card {
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[10px] py-[22px] px-6 flex flex-col gap-2;
+}
+
+.stat-number {
+    @apply font-cinzel text-[28px] font-bold text-territorium-red leading-[1.1];
+}
+
+.stat-label {
+    @apply font-cinzel text-[10.5px] font-bold text-territorium-teal tracking-[0.03em];
+}
+
+.history-card {
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] py-6 px-[26px];
+}
+
+.history-title {
+    @apply font-cinzel text-[13.5px] font-bold text-territorium-teal tracking-[0.03em] mb-[18px];
+}
+
+.history-list {
+    @apply flex flex-col gap-3;
+}
+
+.history-item {
+    @apply bg-territorium-paper border-[1px] border-solid border-territorium-border rounded-[8px] py-[14px] px-[18px] flex items-center flex-wrap gap-[10px] font-inter text-[12.5px] text-territorium-ink;
+}
+
+.history-dot {
+    @apply text-territorium-red font-bold;
+}
+
+.history-link {
+    @apply text-territorium-ink no-underline font-medium;
+}
+
+.history-link:hover {
+    @apply text-territorium-red underline;
+}
+
+@media (max-width: 900px) {
+    .area-top-bar {
+        @apply flex-col;
+    }
+
+    .stats-grid {
+        @apply grid-cols-[1fr];
+    }
+}
+
+.area-actions-stack {
+    @apply flex flex-col items-end gap-[10px];
+}
+
+.area-actions-row {
+    @apply flex gap-3 flex-wrap;
+}
+
+@media (max-width: 900px) {
+    .area-actions-stack {
+        @apply items-start;
+    }
+}

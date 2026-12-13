@@ -2,8 +2,7 @@
 
 @section('content')
     <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-    <link rel="stylesheet" href="{{ asset('css/map.css') }}" />
-    <link rel="stylesheet" href="{{ asset('css/') }}" />
+    @vite('resources/css/map.css')
 
     <div class="builder-wrap">
         <div class="builder-header">
@@ -74,7 +73,7 @@
                 </div>
 
                 <div class="filter-block">
-                    <label class="check-item" style="font-size:13px;">
+                    <label class="check-item text-[13px]">
                         <input type="checkbox" id="numerarPontos" />
                         <span>Numerar pontos de ocorrência</span>
                     </label>

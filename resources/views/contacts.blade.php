@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('css/contacts.css') }}" />
+    @vite('resources/css/contacts.css')
 
     <div class="contacto contact-wrap">
         <div class="contact-header">

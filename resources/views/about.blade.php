@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('css/about.css') }}" />
+    @vite('resources/css/about.css')
 
     <div class="about-wrap">
         <div class="about-header">
