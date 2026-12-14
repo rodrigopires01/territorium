@@ -310,14 +310,37 @@
     @apply font-bold text-territorium-red min-w-5 text-[24px] leading-[1] inline-flex items-center justify-center;
 }
 
-/* Responsivo */
+/* Responsivo: manter as três colunas enquanto houver espaço. */
+@media (min-width: 1151px) and (max-width: 1340px) {
+    .builder-grid {
+        @apply grid-cols-[minmax(0,_0.9fr)_minmax(0,_1.4fr)_minmax(210px,_0.65fr)];
+    }
+
+    .panel,
+    .map-card {
+        @apply min-w-0;
+    }
+
+    .map-card {
+        @apply justify-self-stretch;
+    }
+
+    .map-viewport {
+        @apply w-full min-w-0;
+    }
+}
+
 @media (max-width: 1150px) {
     .builder-grid {
         @apply grid-cols-[1fr];
     }
 
+    .map-card {
+        @apply justify-self-stretch min-w-0;
+    }
+
     .map-viewport {
-        @apply w-full;
+        @apply w-full min-w-0;
     }
 
     #map {
@@ -326,5 +349,36 @@
 
     .legend-panel {
         @apply h-auto min-h-0 max-h-95;
+    }
+}
+
+
+@media (max-width: 650px) {
+    .panel, .legend-panel {
+        @apply min-w-0 p-3;
+    }
+
+    .map-card {
+        @apply p-2;
+    }
+
+    #map {
+        @apply h-[420px] min-h-0;
+    }
+
+    .field-input,
+    .field-select,
+    .check-item,
+    .multi-dd-btn {
+        @apply min-w-0;
+    }
+
+    .export-grid,
+    .check-list.two-cols {
+        @apply grid-cols-1;
+    }
+
+    .foral-hover-card {
+        @apply max-w-[calc(100%_-_20px)];
     }
 }

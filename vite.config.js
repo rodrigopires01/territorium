@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/css/user_page.css',
                 'resources/css/editor_page.css',
                 'resources/css/admin_page.css',
+                'resources/css/crud.css',
             ],
             refresh: true,
         }),

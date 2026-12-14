@@ -120,3 +120,30 @@
         @apply grid-cols-[1fr];
     }
 }
+
+.editor-card,
+.crud-row,
+.crud-select {
+    @apply min-w-0;
+}
+
+.editor-card-header {
+    @apply flex-wrap;
+}
+
+.ficha-box,
+.edit-history-left {
+    @apply min-w-0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+    .editor-card {
+        @apply px-4;
+    }
+
+    .editor-card-header,
+    .edit-history-item {
+        @apply flex-col items-start;
+    }
+}

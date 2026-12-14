@@ -12,9 +12,9 @@
         ];
     @endphp
 
-    <link rel="stylesheet" href="{{ asset('css/crud.css') }}" />
+    @vite('resources/css/crud.css')
 
-    <div class="area-wrap">
+    <div class="crud-wrap">
         <section class="crud-sheet-card">
             <h1 class="crud-sheet-title">
                 {{ $isDelete ? 'APAGAR EMISSOR' : ($isEdit ? 'EDITAR EMISSOR' : 'ADICIONAR NOVO EMISSOR') }}
@@ -26,7 +26,7 @@
             </p>
 
             @if($errors->any())
-                <div class="admin-feedback-err" style="margin-bottom: 1rem; color: #8b1e24;">
+                <div class="crud-feedback-err">
                     <ul>
                         @foreach($errors->all() as $err)
                             <li>{{ $err }}</li>
