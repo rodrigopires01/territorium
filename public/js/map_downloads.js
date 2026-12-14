@@ -268,116 +268,14 @@ function desenharEscalaGrafica(ctx, x, y, larguraMaxPx = 140) {
     ctx.restore();
 }
 
-function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens) {
-    ctx.save();
-
-    ctx.fillStyle = "#FAF7F2";
-    ctx.strokeStyle = "#E5DEC9";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(x, y, largura, altura, 10);
-    ctx.fill();
-    ctx.stroke();
-
-    let cursorY = y + 14;
-    const legendaCores = obterLegendaCoresAtual();
-
-    if (legendaCores && Array.isArray(legendaCores.itens) && legendaCores.itens.length > 0) {
-        ctx.fillStyle = "#2A5A68";
-        ctx.font = "700 10.5px Cinzel, serif";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.fillText(legendaCores.titulo, x + 14, cursorY);
-        cursorY += 18;
-
-        legendaCores.itens.forEach((it) => {
-            ctx.fillStyle = it.cor;
-            ctx.beginPath();
-            ctx.arc(x + 19, cursorY + 6, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#2B2523";
-            ctx.font = "500 11px Inter, sans-serif";
-            ctx.textAlign = "left";
-            ctx.textBaseline = "middle";
-            ctx.fillText(it.label, x + 30, cursorY + 6);
-            cursorY += 16;
-        });
-
-        cursorY += 4;
-        ctx.strokeStyle = "#E5DEC9";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(x + 14, cursorY);
-        ctx.lineTo(x + largura - 14, cursorY);
-        ctx.stroke();
-        cursorY += 10;
-    }
-
-    ctx.fillStyle = "#8B2628";
-    ctx.font = "700 13px Cinzel, serif";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillText("LISTA DE FORAIS", x + 14, cursorY);
-
-    ctx.fillStyle = "#2A5A68";
-    ctx.font = "700 11px Inter, sans-serif";
-    ctx.fillText(`${itens.length} ocorrências`, x + 14, cursorY + 18);
-
-    ctx.strokeStyle = "#E5DEC9";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x + 14, cursorY + 36);
-    ctx.lineTo(x + largura - 14, cursorY + 36);
-    ctx.stroke();
-
-    const listaTop = cursorY + 44;
-    const linhaAltura = 20;
-    const maxLinhas = Math.max(1, Math.floor((y + altura - listaTop - 10) / linhaAltura));
-
-    ctx.textBaseline = "middle";
-
-    const itensVisiveis = itens.slice(0, maxLinhas);
-    itensVisiveis.forEach((item, idx) => {
-        const cy = listaTop + idx * linhaAltura + linhaAltura / 2;
-        const titulo = item.title || item.locality || "Foral";
-        const ano = item.year ? ` (${item.year})` : "";
-        const prefixo = mostrarNumero ? `${idx + 1}. ` : "• ";
-
-        ctx.fillStyle = obterCorMarcadorParaExportacao(item);
-        ctx.font = "700 11.5px Inter, sans-serif";
-        ctx.fillText(prefixo, x + 14, cy);
-
-        const prefixoW = ctx.measureText(prefixo).width;
-        ctx.fillStyle = "#2B2523";
-        ctx.font = "400 11.5px Inter, sans-serif";
-
-        let textoItem = `${titulo}${ano}`;
-        const maxTextoW = largura - 28 - prefixoW;
-        while (textoItem.length > 3 && ctx.measureText(textoItem).width > maxTextoW) {
-            textoItem = textoItem.slice(0, -4) + "...";
-        }
-        ctx.fillText(textoItem, x + 14 + prefixoW, cy);
-    });
-
-    if (itens.length > maxLinhas) {
-        const extraY = listaTop + maxLinhas * linhaAltura + 6;
-        ctx.fillStyle = "#6B7280";
-        ctx.font = "italic 11px Inter, sans-serif";
-        ctx.fillText(`+ ${itens.length - maxLinhas} ocorrências adicionais`, x + 14, extraY);
-    }
-
-    ctx.restore();
-}
-
 function calcularAlturaBarraRecorte(ctx, larguraTotal, esquerdaW) {
     const filtrosTexto = `Filtros utilizados: ${obterFiltrosUtilizadosTexto()}`;
     const direitaW = Math.max(180, larguraTotal - esquerdaW - 44);
     ctx.save();
-    ctx.font = "500 11px Inter, sans-serif";
+    ctx.font = "500 13.5px Inter, sans-serif";
     const linhas = quebrarTextoEmLinhas(ctx, filtrosTexto, direitaW);
     ctx.restore();
-    return Math.max(52, 22 + linhas.length * 15);
+    return Math.max(58, 24 + linhas.length * 18);
 }
 
 function desenharBarraRecorte(ctx, x, y, largura, altura) {
@@ -400,7 +298,7 @@ function desenharBarraRecorte(ctx, x, y, largura, altura) {
     let esqX = x + 16;
 
     if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-        const maxLogoH = 26;
+        const maxLogoH = 28;
         const logoW = (logoImg.naturalWidth / logoImg.naturalHeight) * maxLogoH;
         const logoY = y + (altura - maxLogoH) / 2;
         try {
@@ -412,24 +310,24 @@ function desenharBarraRecorte(ctx, x, y, largura, altura) {
     }
 
     ctx.fillStyle = "#8B2628";
-    ctx.font = "700 12.5px Cinzel, serif";
+    ctx.font = "700 15px Cinzel, serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     const marcaTexto = `TERRITORIUM © ${anoAtual}`;
     ctx.fillText(marcaTexto, esqX, y + altura / 2);
 
-    const marcaW = esqX - x + ctx.measureText(marcaTexto).width + 20;
+    const marcaW = esqX - x + ctx.measureText(marcaTexto).width + 24;
     const filtrosTexto = `Filtros utilizados: ${obterFiltrosUtilizadosTexto()}`;
     const dirX = x + marcaW;
     const dirW = Math.max(160, x + largura - 16 - dirX);
 
     ctx.fillStyle = "#2B2523";
-    ctx.font = "500 11px Inter, sans-serif";
+    ctx.font = "500 13.5px Inter, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
 
     const linhas = quebrarTextoEmLinhas(ctx, filtrosTexto, dirW);
-    const linhaH = 15;
+    const linhaH = 18;
     const blocoH = linhas.length * linhaH;
     const inicioY = y + Math.max(8, (altura - blocoH) / 2);
 

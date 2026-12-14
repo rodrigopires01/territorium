@@ -18,7 +18,7 @@
                 </div>
                 <div class="card">
                     <strong>46</strong>
-                    <span>OUTORGANTES<br>REGIÕES &amp; ORDENS</span>
+                    <span>OUTORGANTES</span>
                 </div>
                 <div class="card">
                     <strong>1.240</strong>
