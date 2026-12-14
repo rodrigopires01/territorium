@@ -5,10 +5,11 @@
         $isDelete = $isDelete ?? false;
         $isEdit = isset($issuer) && !$isDelete;
         $tipologias = [
-            'Rei'           => 'Rei',
-            'Ordem Militar' => 'Ordens Militares',
-            'Clero'         => 'Clero',
-            'Nobreza'       => 'Nobreza',
+            'Condes de Portucale'   => 'Condes de Portucale',
+            'Reis de Portugal'      => 'Reis de Portugal',
+            'Ordens Militares'      => 'Ordens Militares',
+            'Clero'                 => 'Clero',
+            'Nobreza'               => 'Nobreza',
         ];
     @endphp
 
@@ -49,7 +50,7 @@
                 <div class="crud-field">
                     <label for="issuer_type" class="crud-label">TIPOLOGIA DE OUTORGANTE *</label>
                     <select id="issuer_type" name="issuer_type" class="crud-select" @disabled($isDelete) required>
-                        <option value="">Selecionar Tipo (Rei / Ordens Militares / Clero / Nobreza)</option>
+                        <option value="">Selecionar Tipo (Condes de Portucale / Reis de Portugal / Ordens Militares / Clero / Nobreza)</option>
                         @foreach($tipologias as $valorDb => $label)
                             <option value="{{ $valorDb }}" @selected(old('issuer_type', $issuer->type ?? '') === $valorDb)>
                                 {{ $label }}

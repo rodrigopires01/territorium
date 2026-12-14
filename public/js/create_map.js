@@ -3,7 +3,7 @@ const URLS_DADOS = (window.MAP_CONFIG && window.MAP_CONFIG.urls) || {
     municipios: "/data/municipalities_iberia.geojson",
     riosPrincipais: "/data/main_rivers_iberia.geojson",
     riosSecundarios: "/data/secondary_rivers_iberia.geojson",
-    forais: "/data/forais.json"
+    forais: "/api/forais",
 };
 
 const ZOOM_DETALHE = 8.5;
@@ -673,9 +673,11 @@ function aplicarFiltros() {
     const foraisSel = obterValoresDropdownCheckbox("NomeForal");
     const anoIni = parseInt(document.getElementById("anoInicial").value, 10);
     const anoFim = parseInt(document.getElementById("anoFinal").value, 10);
-    const termos = document.getElementById("filtroPalavras").value
-        .toLowerCase()
-        .match(/"([^"]+)"|\S+/g)?.map(t => t.replace(/^"|"$/g, "").trim()).filter(Boolean) || [];
+    const termoBruto = document.getElementById("filtroPalavras")?.value || "";
+    const termos = termoBruto
+        .match(/"([^"]+)"|\S+/g)
+        ?.map(t => normalizarTexto(t.replace(/^"|"$/g, "")))
+        .filter(Boolean) || [];
     const mostrarNumero = document.getElementById("numerarPontos").checked;
 
     const filtrados = dadosForais
@@ -701,7 +703,7 @@ function aplicarFiltros() {
             }
 
             if (termos.length > 0) {
-                const alvo = `${item.locality || ""} ${item.title || ""} ${item.issuer || ""} ${item.current_municipality || ""}`.toLowerCase();
+                const alvo = normalizarTexto(item.transcription || "");
                 if (!termos.every(p => alvo.includes(p))) return false;
             }
 

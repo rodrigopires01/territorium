@@ -8,7 +8,7 @@ class Locality extends Model
 {
     protected $fillable = [
         'locality',
-        'municipality',
+        'current_municipality',
         'current_district',
         'latitude',
         'longitude',
