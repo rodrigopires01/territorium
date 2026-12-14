@@ -29,6 +29,19 @@ body {
     @apply h-9 w-auto;
 }
 
+/* Checkbox oculta e botão hambúrguer (escondidos em desktop) */
+.nav-toggle {
+    @apply hidden;
+}
+
+.hamburger-btn {
+    @apply hidden flex-col justify-center items-center gap-[5px] w-10 h-10 rounded-[6px] border-[1.5px] border-solid border-territorium-border bg-territorium-paper cursor-pointer select-none;
+}
+
+.hamburger-line {
+    @apply block w-5 h-[2px] bg-territorium-red rounded-full transition-all duration-200;
+}
+
 .menu-area {
     @apply flex items-center gap-8;
 }
@@ -121,7 +134,7 @@ body {
 }
 
 /* Páginas Centradas (Registo e Login) */
-.main-registo, .main-login{
+.main-registo, .main-login {
     @apply flex-1 flex justify-center items-center py-12 px-[5%];
 }
 
@@ -182,21 +195,6 @@ body {
     @apply text-[12px] text-territorium-ink;
 }
 
-/* Responsivo */
-@media (max-width: 850px) {
-    .home-grid {
-        @apply grid-cols-[1fr];
-    }
-
-    .header,
-    .footer-top {
-        @apply flex-col gap-[15px];
-    }
-
-    .registo-card {
-        @apply py-[30px] px-6;
-    }
-}
 .citation-toast {
     @apply hidden fixed right-6 bottom-6 z-[9999];
     width: min(440px, calc(100vw - 32px));
@@ -240,10 +238,10 @@ body {
     @apply bg-territorium-red text-white border-none border-current rounded-[6px] py-[7px] px-3 text-[11px] font-bold cursor-pointer;
 }
 
-/* Ajustes para ecrãs mais estreitos */
+/* Ajustes para ecrãs mais estreitos (Desktop compacto) */
 @media (max-width: 1300px) {
     .header {
-        @apply flex-wrap justify-center gap-4;
+        @apply flex-wrap justify-between gap-4;
     }
 
     .menu-area {
@@ -265,15 +263,77 @@ body {
     }
 }
 
-@media (max-width: 650px) {
+/* Menu Hambúrguer em Tablet e Telemóvel (CSS puro via checkbox) */
+@media (max-width: 1024px) {
+    .header {
+        @apply flex-row flex-wrap justify-between items-center gap-3;
+    }
+
+    .hamburger-btn {
+        @apply flex;
+    }
+
     .menu-area {
-        @apply flex-col w-full;
+        @apply hidden flex-col items-center w-full gap-4 pt-4 mt-1;
+        border-top: 1px solid #E5DEC9;
+    }
+
+    .nav-toggle:checked ~ .menu-area {
+        @apply flex;
+    }
+
+    /* Animação das 3 linhas para X quando o menu está aberto */
+    .nav-toggle:checked ~ .hamburger-btn .hamburger-line:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .nav-toggle:checked ~ .hamburger-btn .hamburger-line:nth-child(2) {
+        @apply opacity-0;
+    }
+
+    .nav-toggle:checked ~ .hamburger-btn .hamburger-line:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
     }
 
     .nav {
-        @apply gap-x-4 gap-y-3;
+        @apply flex-col items-center w-full gap-3;
     }
 
+    .nav a {
+        @apply py-1 text-[14px];
+    }
+
+    .auth {
+        @apply flex-col items-center w-full gap-2.5 pt-2;
+    }
+
+    .auth form {
+        @apply w-full flex justify-center;
+    }
+
+    .btn-area-pessoal,
+    .btn-login,
+    .btn-registar,
+    .btn-sair {
+        @apply w-full max-w-[280px] text-center;
+    }
+}
+
+@media (max-width: 850px) {
+    .home-grid {
+        @apply grid-cols-[1fr];
+    }
+
+    .footer-top {
+        @apply flex-col gap-[15px];
+    }
+
+    .registo-card {
+        @apply py-[30px] px-6;
+    }
+}
+
+@media (max-width: 650px) {
     .footer,
     .footer-top {
         @apply text-center;

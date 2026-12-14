@@ -21,6 +21,14 @@
         <span>TERRITORIUM</span>
     </a>
 
+    {{-- Controlo CSS puro do menu hambúrguer (Tablet e Telemóvel) --}}
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" />
+    <label for="nav-toggle" class="hamburger-btn" aria-label="Abrir ou fechar menu">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+    </label>
+
     <div class="menu-area">
         <nav class="nav">
             <a href="/">INÍCIO</a>
