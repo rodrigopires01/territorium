@@ -370,6 +370,75 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens)
     ctx.restore();
 }
 
+function calcularAlturaBarraRecorte(ctx, larguraTotal, esquerdaW) {
+    const filtrosTexto = `Filtros utilizados: ${obterFiltrosUtilizadosTexto()}`;
+    const direitaW = Math.max(180, larguraTotal - esquerdaW - 44);
+    ctx.save();
+    ctx.font = "500 13.5px Inter, sans-serif";
+    const linhas = quebrarTextoEmLinhas(ctx, filtrosTexto, direitaW);
+    ctx.restore();
+    return Math.max(58, 24 + linhas.length * 18);
+}
+
+function desenharBarraRecorte(ctx, x, y, largura, altura) {
+    ctx.save();
+
+    ctx.fillStyle = "#F9F6F0";
+    ctx.fillRect(x, y, largura, altura);
+
+    ctx.strokeStyle = "#8B2628";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + largura, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const anoAtual = new Date().getFullYear();
+    const logoImg = document.querySelector(".map-brand-logo, header img, nav img, .navbar-brand img, .logo img");
+    let esqX = x + 16;
+
+    if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+        const maxLogoH = 28;
+        const logoW = (logoImg.naturalWidth / logoImg.naturalHeight) * maxLogoH;
+        const logoY = y + (altura - maxLogoH) / 2;
+        try {
+            ctx.drawImage(logoImg, esqX, logoY, logoW, maxLogoH);
+            esqX += logoW + 8;
+        } catch (_) {
+            // Ignora caso o logo não esteja acessível
+        }
+    }
+
+    ctx.fillStyle = "#8B2628";
+    ctx.font = "700 15px Cinzel, serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    const marcaTexto = `TERRITORIUM © ${anoAtual}`;
+    ctx.fillText(marcaTexto, esqX, y + altura / 2);
+
+    const marcaW = esqX - x + ctx.measureText(marcaTexto).width + 24;
+    const filtrosTexto = `Filtros utilizados: ${obterFiltrosUtilizadosTexto()}`;
+    const dirX = x + marcaW;
+    const dirW = Math.max(160, x + largura - 16 - dirX);
+
+    ctx.fillStyle = "#2B2523";
+    ctx.font = "500 13.5px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+
+    const linhas = quebrarTextoEmLinhas(ctx, filtrosTexto, dirW);
+    const linhaH = 18;
+    const blocoH = linhas.length * linhaH;
+    const inicioY = y + Math.max(8, (altura - blocoH) / 2);
+
+    linhas.forEach((linha, idx) => {
+        ctx.fillText(linha, dirX, inicioY + idx * linhaH);
+    });
+
+    ctx.restore();
+}
 function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
     const mapaInstancia = obterMapaAtual();
     if (!mapaInstancia) return null;
