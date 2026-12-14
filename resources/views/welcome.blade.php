@@ -35,8 +35,27 @@
         </div>
 
         <div class="direita">
-            <div id="mapa" class="mapa-placeholder">
-                Espaço reservado para o mapa interativo
+            <div id="mapa" class="hero-carousel" aria-label="Galeria de mapas históricos">
+                @for($i = 1; $i <= 4; $i++)
+                    @php
+                        $delay = ($i - 1) * 4 - 0.8;
+                    @endphp
+                    <img
+                        src="{{ asset("assets/carrossel_{$i}.webp") }}"
+                        alt="Mapa histórico Territorium {{ $i }}"
+                        class="hero-carousel-slide"
+                        style="animation-delay: {{ $delay }}s;"
+                    />
+                @endfor
+
+                <div class="hero-carousel-dots" aria-hidden="true">
+                    @for($i = 1; $i <= 4; $i++)
+                        @php
+                            $delay = ($i - 1) * 4 - 0.8;
+                        @endphp
+                        <span class="hero-carousel-dot" style="animation-delay: {{ $delay }}s;"></span>
+                    @endfor
+                </div>
             </div>
         </div>
     </div>

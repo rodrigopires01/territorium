@@ -388,6 +388,20 @@ window.territoriumMap = map;
 window.territoriumGetForaisFiltrados = () => foraisFiltradosAtuais;
 window.territoriumGetLegendaCores = () => legendaCoresAtuais;
 
+// Impede que o zoom do navegador (Ctrl/Cmd + scroll ou pinch) dê zoom simultâneo no mapa
+map.getContainer().addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey) {
+        e.stopImmediatePropagation();
+    }
+}, { capture: true, passive: true });
+
+// Ajusta o canvas do mapa automaticamente quando o contentor muda de dimensão (ex.: zoom do browser)
+if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => {
+        map.resize();
+    }).observe(map.getContainer());
+}
+
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
 map.addControl(new maplibregl.ScaleControl({ maxWidth: 150, unit: "metric" }), "bottom-left");
 

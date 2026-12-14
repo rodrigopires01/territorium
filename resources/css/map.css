@@ -143,13 +143,11 @@
 }
 
 .map-viewport {
-    @apply relative w-140;
+    @apply relative w-140 flex-1 flex flex-col;
 }
 
 #map {
-    @apply w-full;
-    height: calc(100vh - 115px);
-    @apply min-h-135 rounded-[8px] bg-[#d8e6f0];
+    @apply w-full flex-1 min-h-[520px] rounded-[8px] bg-[#d8e6f0];
 }
 
 /* Marca de Norte no canto superior direito */
@@ -206,7 +204,7 @@
 
 /* Cartão de exportação por baixo do mapa */
 .export-card {
-    @apply mt-[14px] py-4 px-[18px] bg-[#FAF6EE] border-[1.5px] border-solid border-[#D4A024] rounded-[12px];
+    @apply mt-[14px] shrink-0 py-4 px-[18px] bg-[#FAF6EE] border-[1.5px] border-solid border-[#D4A024] rounded-[12px];
 }
 
 .export-card-title {
@@ -340,18 +338,17 @@
     }
 
     .map-viewport {
-        @apply w-full min-w-0;
+        @apply w-full min-w-0 flex-none;
     }
 
     #map {
-        @apply w-full h-150;
+        @apply w-full flex-none h-150 min-h-0;
     }
 
     .legend-panel {
         @apply h-auto min-h-0 max-h-95;
     }
 }
-
 
 @media (max-width: 650px) {
     .panel, .legend-panel {

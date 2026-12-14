@@ -125,14 +125,63 @@ body {
 }
 
 /* Área do Mapa */
+/* Área do Mapa / Carrossel na Landing Page */
+/* Área do Mapa / Carrossel na Landing Page */
 .direita {
-    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] p-3 h-full min-h-115 flex;
+    @apply bg-transparent border-0 p-0 w-full self-center;
 }
 
-.mapa-placeholder {
-    @apply flex-1 bg-[#B4C3C7] rounded-[8px] flex items-center justify-center font-cinzel text-territorium-teal font-bold text-[16px] text-center p-5;
+.hero-carousel {
+    @apply relative grid items-center w-full bg-transparent;
 }
 
+.hero-carousel-slide {
+    @apply col-start-1 row-start-1 w-full h-auto block rounded-[8px] opacity-0;
+    animation: heroCarouselFade 16s infinite ease-in-out;
+}
+
+.hero-carousel:hover .hero-carousel-slide,
+.hero-carousel:hover .hero-carousel-dot {
+    animation-play-state: paused;
+}
+
+.hero-carousel-dots {
+    @apply col-start-1 row-start-2 justify-self-center mt-3 flex items-center gap-2 py-1.5 px-3 rounded-full bg-white/90 border-[1px] border-solid border-territorium-border;
+}
+
+.hero-carousel-dot {
+    @apply block w-2 h-2 rounded-full bg-territorium-teal/35;
+    animation: heroCarouselDot 16s infinite ease-in-out;
+}
+
+@keyframes heroCarouselFade {
+    0% {
+        opacity: 0;
+    }
+    5% {
+        opacity: 1;
+    }
+    25% {
+        opacity: 1;
+    }
+    30% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes heroCarouselDot {
+    0%, 30%, 100% {
+        background-color: rgba(42, 90, 104, 0.35);
+        transform: scale(1);
+    }
+    5%, 25% {
+        background-color: #8B2628;
+        transform: scale(1.25);
+    }
+}
 /* Páginas Centradas (Registo e Login) */
 .main-registo, .main-login {
     @apply flex-1 flex justify-center items-center py-12 px-[5%];
@@ -370,6 +419,10 @@ body {
 
     .direita {
         @apply min-h-[280px];
+    }
+
+    .hero-carousel {
+        @apply min-h-[256px];
     }
 
     .main-registo,
