@@ -71,7 +71,7 @@ class IssuerController extends Controller
     {
         $validated = $request->validate([
             'issuer'      => ['required', 'string', 'max:255'],
-            'issuer_type' => ['required', 'in:Rei,Nobreza,Clero,Ordem Militar'],
+            'issuer_type' => ['required', 'in:Condes de Portucale,Reis de Portugal,Nobreza,Clero,Ordens Militares'],
         ]);
 
         return [

@@ -71,7 +71,7 @@
         {{-- 1. GESTÃO DE FORAIS --}}
         <section class="editor-card">
             <div class="editor-card-header">
-                <h2>1. GESTÃO DE FORAIS</h2>
+                <h2>1. GESTÃO DE FORAIS (TITLE -- YEAR)</h2>
                 <a href="{{ route('editor.forais.create') }}" class="btn-panel-crimson">ADICIONAR FORAL</a>
             </div>
 
@@ -81,7 +81,7 @@
 
                 <label for="ver_foral_id">FORAL:</label>
                 <select id="ver_foral_id" name="foral_id" class="crud-select" onchange="this.form.submit()" @disabled($forais->isEmpty())>
-                    <option value="">Selecionar foral...</option>
+                    <option value="">Selecionar foral (title -- year)...</option>
                     @foreach($forais as $f)
                         <option value="{{ $f->id }}" @selected($selectedForal?->id === $f->id)>
                             {{ $f->title ?? 'Foral #' . $f->id }} -- {{ $f->year ?? 's/d' }}
@@ -96,14 +96,26 @@
                     $nomeAutor = $ultimoAutor
                         ? trim("{$ultimoAutor->firstname} {$ultimoAutor->lastname}")
                         : 'Sistema';
+
+                    $textoLocalidades = $selectedForal->localities->isNotEmpty()
+                        ? $selectedForal->localities->map(fn ($l) => "{$l->locality} ({$l->current_district})")->join('; ')
+                        : '—';
+
+                    $textoEmissores = $selectedForal->issuers->isNotEmpty()
+                        ? $selectedForal->issuers->map(fn ($e) => "{$e->name} ({$e->type})")->join('; ')
+                        : '—';
+
+                    $textoCoordenadas = $selectedForal->localities->isNotEmpty()
+                        ? $selectedForal->localities->map(fn ($l) => "{$l->locality}: {$l->latitude}, {$l->longitude}")->join(' | ')
+                        : '—';
                 @endphp
                 <div class="ficha-box">
                     <div class="ficha-title">
                         FICHA SELECIONADA: {{ mb_strtoupper($selectedForal->title ?? 'Foral #' . $selectedForal->id) }} -- {{ $selectedForal->year ?? 's/d' }}
                     </div>
                     <div class="ficha-meta">
-                        <strong>Localidade: {{ $selectedForal->locality?->locality ?? '—' }} (Distrito de {{ $selectedForal->locality?->current_district ?? '—' }})</strong> |
-                        <strong>Emissor: {{ $selectedForal->issuer?->name ?? '—' }} ({{ $selectedForal->issuer?->type ?? '—' }})</strong> |
+                        <strong>Localidades ({{ $selectedForal->localities->count() }}): {{ $textoLocalidades }}</strong> |
+                        <strong>Emissores ({{ $selectedForal->issuers->count() }}): {{ $textoEmissores }}</strong> |
                         <strong>Data: {{ $selectedForal->date ?? $selectedForal->year ?? '—' }}</strong>
                     </div>
                     <div class="ficha-sub">
@@ -113,11 +125,11 @@
                         @endif
                     </div>
                     <div class="ficha-foot">
-                        Coordenadas: {{ $selectedForal->locality?->latitude ?? '—' }}, {{ $selectedForal->locality?->longitude ?? '—' }}
+                        Coordenadas: {{ $textoCoordenadas }}
                         • Última revisão: {{ $selectedForal->updated_at?->format('d/m/Y H:i') ?? '—' }} por {{ $nomeAutor }}
                     </div>
 
-                    <div class="flex flex-wrap gap-[10px] mt-[14px] justify-end">
+                    <div style="display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end;">
                         <a href="{{ route('editor.forais.edit', $selectedForal) }}" class="btn-gold-sm" style="text-decoration: none;">
                             EDITAR
                         </a>
@@ -134,7 +146,7 @@
             {{-- 2. LOCALIDADES --}}
             <section class="editor-card">
                 <div class="editor-card-header">
-                    <h2>2. GESTÃO DE LOCALIDADES</h2>
+                    <h2>2. GESTÃO DE LOCALIDADES (NAME)</h2>
                     <a href="{{ route('editor.localidades.create') }}" class="btn-panel-amber">ADICIONAR LOCALIDADE</a>
                 </div>
 
@@ -144,7 +156,7 @@
 
                     <label for="ver_locality_id">LOCALIDADE:</label>
                     <select id="ver_locality_id" name="locality_id" class="crud-select" onchange="this.form.submit()" @disabled($localidades->isEmpty())>
-                        <option value="">Selecionar localidade...</option>
+                        <option value="">Selecionar localidade (name)...</option>
                         @foreach($localidades as $loc)
                             <option value="{{ $loc->id }}" @selected($selectedLocality?->id === $loc->id)>
                                 {{ $loc->locality }}
@@ -158,8 +170,8 @@
                         <div class="ficha-title">LOCALIDADE: {{ mb_strtoupper($selectedLocality->locality) }}</div>
                         <div class="ficha-meta">
                             <strong>Distrito Atual: {{ $selectedLocality->current_district }}</strong>
-                            @if($selectedLocality->municipality && $selectedLocality->municipality !== $selectedLocality->locality)
-                                • Concelho: {{ $selectedLocality->municipality }}
+                            @if($selectedLocality->current_municipality && $selectedLocality->current_municipality !== $selectedLocality->locality)
+                                • Concelho: {{ $selectedLocality->current_municipality }}
                             @endif
                         </div>
                         <div class="ficha-foot">
@@ -167,7 +179,7 @@
                             • {{ $selectedLocality->forais_count }} {{ $selectedLocality->forais_count === 1 ? 'Foral associado' : 'Forais associados' }}
                         </div>
 
-                        <div class="flex flex-wrap gap-[10px] mt-[14px] justify-end">
+                        <div style="display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end;">
                             <a href="{{ route('editor.localidades.edit', $selectedLocality) }}" class="btn-gold-sm" style="text-decoration: none;">
                                 EDITAR
                             </a>
@@ -182,7 +194,7 @@
             {{-- 3. EMISSORES --}}
             <section class="editor-card">
                 <div class="editor-card-header">
-                    <h2>3. GESTÃO DE EMISSOR</h2>
+                    <h2>3. GESTÃO DE EMISSOR (ISSUER)</h2>
                     <a href="{{ route('editor.emissores.create') }}" class="btn-panel-teal">ADICIONAR EMISSOR</a>
                 </div>
 
@@ -192,7 +204,7 @@
 
                     <label for="ver_issuer_id">EMISSOR:</label>
                     <select id="ver_issuer_id" name="issuer_id" class="crud-select" onchange="this.form.submit()" @disabled($emissores->isEmpty())>
-                        <option value="">Selecionar emissor...</option>
+                        <option value="">Selecionar emissor (issuer)...</option>
                         @foreach($emissores as $em)
                             <option value="{{ $em->id }}" @selected($selectedIssuer?->id === $em->id)>
                                 {{ $em->name }}
@@ -209,7 +221,7 @@
                             Total de cartas outorgadas na base: {{ $selectedIssuer->forais_count }} {{ $selectedIssuer->forais_count === 1 ? 'foral' : 'forais' }}
                         </div>
 
-                        <div class="flex flex-wrap gap-[10px] mt-[14px] justify-end">
+                        <div style="display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end;">
                             <a href="{{ route('editor.emissores.edit', $selectedIssuer) }}" class="btn-gold-sm" style="text-decoration: none;">
                                 EDITAR
                             </a>
@@ -231,6 +243,7 @@
                     @php
                         $foiAtualizado = $item->edited_user_id !== null
                             || ($item->updated_at && $item->created_at && $item->updated_at->gt($item->created_at));
+                        $nomesLocalidades = $item->localities->pluck('locality')->join(', ');
                     @endphp
                     <div class="edit-history-item">
                         <div class="edit-history-left">
@@ -241,8 +254,8 @@
                             @endif
                             <span>
                                 {{ $item->title ?? 'Foral #' . $item->id }} -- {{ $item->year ?? 's/d' }}
-                                @if($item->locality)
-                                    ({{ $item->locality->locality }})
+                                @if($nomesLocalidades !== '')
+                                    ({{ $nomesLocalidades }})
                                 @endif
                             </span>
                         </div>

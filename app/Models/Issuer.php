@@ -13,6 +13,6 @@ class Issuer extends Model
 
     public function forais()
     {
-        return $this->hasMany(Foral::class);
+        return $this->belongsToMany(Foral::class, 'foral_issuer')->withTimestamps();
     }
 }

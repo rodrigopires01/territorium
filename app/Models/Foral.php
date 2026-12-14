@@ -11,8 +11,6 @@ class Foral extends Model
     protected $fillable = [
         'created_user_id',
         'edited_user_id',
-        'issuer_id',
-        'locality_id',
         'source',
         'volume',
         'item',
@@ -39,13 +37,13 @@ class Foral extends Model
         return $this->belongsTo(User::class, 'edited_user_id');
     }
 
-    public function issuer()
+    public function issuers()
     {
-        return $this->belongsTo(Issuer::class);
+        return $this->belongsToMany(Issuer::class, 'foral_issuer')->withTimestamps();
     }
 
-    public function locality()
+    public function localities()
     {
-        return $this->belongsTo(Locality::class);
+        return $this->belongsToMany(Locality::class, 'foral_locality')->withTimestamps();
     }
 }
