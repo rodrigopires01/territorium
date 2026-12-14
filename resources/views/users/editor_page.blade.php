@@ -117,7 +117,7 @@
                         • Última revisão: {{ $selectedForal->updated_at?->format('d/m/Y H:i') ?? '—' }} por {{ $nomeAutor }}
                     </div>
 
-                    <div style="display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end;">
+                    <div class="flex flex-wrap gap-[10px] mt-[14px] justify-end">
                         <a href="{{ route('editor.forais.edit', $selectedForal) }}" class="btn-gold-sm" style="text-decoration: none;">
                             EDITAR
                         </a>
@@ -167,7 +167,7 @@
                             • {{ $selectedLocality->forais_count }} {{ $selectedLocality->forais_count === 1 ? 'Foral associado' : 'Forais associados' }}
                         </div>
 
-                        <div style="display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end;">
+                        <div class="flex flex-wrap gap-[10px] mt-[14px] justify-end">
                             <a href="{{ route('editor.localidades.edit', $selectedLocality) }}" class="btn-gold-sm" style="text-decoration: none;">
                                 EDITAR
                             </a>
@@ -209,7 +209,7 @@
                             Total de cartas outorgadas na base: {{ $selectedIssuer->forais_count }} {{ $selectedIssuer->forais_count === 1 ? 'foral' : 'forais' }}
                         </div>
 
-                        <div style="display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end;">
+                        <div class="flex flex-wrap gap-[10px] mt-[14px] justify-end">
                             <a href="{{ route('editor.emissores.edit', $selectedIssuer) }}" class="btn-gold-sm" style="text-decoration: none;">
                                 EDITAR
                             </a>

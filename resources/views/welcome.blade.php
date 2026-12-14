@@ -9,19 +9,19 @@
 
             <div class="cards">
                 <div class="card">
-                    <strong>428</strong>
+                    <strong>{{ number_format($totalForais ?? 0, 0, ',', '.') }}</strong>
                     <span>FORAIS<br>GEORREFERENCIADOS</span>
                 </div>
                 <div class="card">
-                    <strong>312</strong>
+                    <strong>{{ number_format($totalLocalidades ?? 0, 0, ',', '.') }}</strong>
                     <span>LOCALIDADES<br>MAPEADAS</span>
                 </div>
                 <div class="card">
-                    <strong>46</strong>
+                    <strong>{{ number_format($totalEmissores ?? 0, 0, ',', '.') }}</strong>
                     <span>OUTORGANTES<br>REGIÕES &amp; ORDENS</span>
                 </div>
                 <div class="card">
-                    <strong>1.240</strong>
+                    <strong>{{ number_format($totalMapas ?? 0, 0, ',', '.') }}</strong>
                     <span>MAPAS GERADOS</span>
                 </div>
             </div>
@@ -35,8 +35,27 @@
         </div>
 
         <div class="direita">
-            <div id="mapa" class="mapa-placeholder">
-                Espaço reservado para o mapa interativo
+            <div id="mapa" class="hero-carousel" aria-label="Galeria de mapas históricos">
+                @for($i = 1; $i <= 4; $i++)
+                    @php
+                        $delay = ($i - 1) * 4 - 0.8;
+                    @endphp
+                    <img
+                        src="{{ asset("assets/carrossel_{$i}.webp") }}"
+                        alt="Mapa histórico Territorium {{ $i }}"
+                        class="hero-carousel-slide"
+                        style="animation-delay: {{ $delay }}s;"
+                    />
+                @endfor
+
+                <div class="hero-carousel-dots" aria-hidden="true">
+                    @for($i = 1; $i <= 4; $i++)
+                        @php
+                            $delay = ($i - 1) * 4 - 0.8;
+                        @endphp
+                        <span class="hero-carousel-dot" style="animation-delay: {{ $delay }}s;"></span>
+                    @endfor
+                </div>
             </div>
         </div>
     </div>

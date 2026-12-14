@@ -143,13 +143,11 @@
 }
 
 .map-viewport {
-    @apply relative w-140;
+    @apply relative w-140 flex-1 flex flex-col;
 }
 
 #map {
-    @apply w-full;
-    height: calc(100vh - 115px);
-    @apply min-h-135 rounded-[8px] bg-[#d8e6f0];
+    @apply w-full flex-1 min-h-[520px] rounded-[8px] bg-[#d8e6f0];
 }
 
 /* Marca de Norte no canto superior direito */
@@ -206,7 +204,7 @@
 
 /* Cartão de exportação por baixo do mapa */
 .export-card {
-    @apply mt-[14px] py-4 px-[18px] bg-[#FAF6EE] border-[1.5px] border-solid border-[#D4A024] rounded-[12px];
+    @apply mt-[14px] shrink-0 py-4 px-[18px] bg-[#FAF6EE] border-[1.5px] border-solid border-[#D4A024] rounded-[12px];
 }
 
 .export-card-title {
@@ -310,21 +308,74 @@
     @apply font-bold text-territorium-red min-w-5 text-[24px] leading-[1] inline-flex items-center justify-center;
 }
 
-/* Responsivo */
+/* Responsivo: manter as três colunas enquanto houver espaço. */
+@media (min-width: 1151px) and (max-width: 1340px) {
+    .builder-grid {
+        @apply grid-cols-[minmax(0,_0.9fr)_minmax(0,_1.4fr)_minmax(210px,_0.65fr)];
+    }
+
+    .panel,
+    .map-card {
+        @apply min-w-0;
+    }
+
+    .map-card {
+        @apply justify-self-stretch;
+    }
+
+    .map-viewport {
+        @apply w-full min-w-0;
+    }
+}
+
 @media (max-width: 1150px) {
     .builder-grid {
         @apply grid-cols-[1fr];
     }
 
+    .map-card {
+        @apply justify-self-stretch min-w-0;
+    }
+
     .map-viewport {
-        @apply w-full;
+        @apply w-full min-w-0 flex-none;
     }
 
     #map {
-        @apply w-full h-150;
+        @apply w-full flex-none h-150 min-h-0;
     }
 
     .legend-panel {
         @apply h-auto min-h-0 max-h-95;
+    }
+}
+
+@media (max-width: 650px) {
+    .panel, .legend-panel {
+        @apply min-w-0 p-3;
+    }
+
+    .map-card {
+        @apply p-2;
+    }
+
+    #map {
+        @apply h-[420px] min-h-0;
+    }
+
+    .field-input,
+    .field-select,
+    .check-item,
+    .multi-dd-btn {
+        @apply min-w-0;
+    }
+
+    .export-grid,
+    .check-list.two-cols {
+        @apply grid-cols-1;
+    }
+
+    .foral-hover-card {
+        @apply max-w-[calc(100%_-_20px)];
     }
 }

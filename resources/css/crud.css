@@ -1,0 +1,108 @@
+@reference "./app.css";
+
+.crud-wrap {
+    @apply flex-1 pt-8 px-[5%] pb-14;
+}
+
+.crud-sheet-card {
+    @apply bg-white border border-solid border-territorium-border rounded-[12px] w-full max-w-[900px] mx-auto py-6 px-[26px];
+}
+
+.crud-sheet-title {
+    @apply font-cinzel text-[22px] font-bold text-territorium-red mb-2;
+}
+
+.crud-sheet-subtitle {
+    @apply text-[13.5px] leading-[1.5] text-territorium-ink mb-6;
+}
+
+.crud-two-cols {
+    @apply grid grid-cols-2 gap-x-5;
+}
+
+.crud-field {
+    @apply min-w-0 mb-[18px];
+}
+
+.crud-label {
+    @apply block font-cinzel text-[11px] font-bold text-territorium-teal mb-[6px];
+}
+
+.crud-input,
+.crud-select,
+.crud-textarea {
+    @apply w-full min-w-0 py-3 px-[14px] bg-territorium-paper border border-solid border-territorium-border rounded-[6px] font-inter text-[14px] text-territorium-ink;
+}
+
+.crud-input:focus,
+.crud-select:focus,
+.crud-textarea:focus {
+    @apply outline-none border-territorium-teal;
+}
+
+.crud-input:disabled,
+.crud-select:disabled,
+.crud-textarea:disabled {
+    @apply bg-[#EFECE6] text-[#7A726B] cursor-not-allowed;
+}
+
+.crud-textarea {
+    @apply block resize-y;
+}
+
+.crud-helper-banner {
+    @apply block mt-2 text-[12px] text-territorium-teal underline;
+}
+
+.crud-feedback-err {
+    @apply bg-[#fde8e8] text-territorium-red p-3 rounded-[6px] mb-[18px] text-[13px];
+}
+
+.crud-feedback-err ul {
+    @apply pl-5;
+}
+
+.crud-form-actions {
+    @apply flex justify-end gap-3 flex-wrap mt-6;
+}
+
+.btn-crud-cancel,
+.btn-crud-submit-crimson,
+.btn-crud-submit-teal,
+.btn-crud-submit-amber {
+    @apply inline-flex items-center justify-center py-3 px-5 rounded-[6px] font-raleway text-[12px] font-bold text-center no-underline cursor-pointer border border-solid;
+}
+
+.btn-crud-cancel {
+    @apply bg-white text-territorium-teal border-territorium-teal;
+}
+
+.btn-crud-submit-crimson {
+    @apply bg-territorium-red text-white border-territorium-red;
+}
+
+.btn-crud-submit-teal {
+    @apply bg-territorium-dark-teal text-white border-territorium-dark-teal;
+}
+
+.btn-crud-submit-amber {
+    @apply bg-territorium-amber text-white border-territorium-amber;
+}
+
+@media (max-width: 650px) {
+    .crud-sheet-card {
+        @apply py-5 px-4;
+    }
+
+    .crud-sheet-title {
+        @apply text-[19px];
+    }
+
+    .crud-two-cols {
+        @apply grid-cols-1;
+    }
+
+    .crud-form-actions {
+        @apply flex-col;
+    }
+}

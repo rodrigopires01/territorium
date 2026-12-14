@@ -388,6 +388,20 @@ window.territoriumMap = map;
 window.territoriumGetForaisFiltrados = () => foraisFiltradosAtuais;
 window.territoriumGetLegendaCores = () => legendaCoresAtuais;
 
+// Impede que o zoom do navegador (Ctrl/Cmd + scroll ou pinch) dê zoom simultâneo no mapa
+map.getContainer().addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey) {
+        e.stopImmediatePropagation();
+    }
+}, { capture: true, passive: true });
+
+// Ajusta o canvas do mapa automaticamente quando o contentor muda de dimensão (ex.: zoom do browser)
+if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => {
+        map.resize();
+    }).observe(map.getContainer());
+}
+
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
 map.addControl(new maplibregl.ScaleControl({ maxWidth: 150, unit: "metric" }), "bottom-left");
 
@@ -609,29 +623,27 @@ function popularFiltros(lista) {
     });
 }
 
-function obterCorMarcadorItem(item, tiposSel) {
-    if (tiposSel.length > 0) {
-        const tipo = mapearTipoOutorgante(item.issuer_type);
-        return CORES_TIPO_OUTORGANTE[tipo] || CORES_TIPO_OUTORGANTE["Outro"] || COR_PADRAO_MARCADOR;
-    }
-    return COR_PADRAO_MARCADOR;
+function obterCorMarcadorItem(item) {
+    const tipo = mapearTipoOutorgante(item.issuer_type);
+    return CORES_TIPO_OUTORGANTE[tipo] || CORES_TIPO_OUTORGANTE["Outro"] || COR_PADRAO_MARCADOR;
 }
 
-function atualizarLegendaCores(tiposSel) {
+function atualizarLegendaCores(tiposSel, filtrados = []) {
     const boxEl = document.getElementById("colorLegendBox");
     const titleEl = document.getElementById("colorLegendTitle");
     const listEl = document.getElementById("listaCoresLegenda");
 
-    let titulo = "";
-    let itens = [];
+    const tiposParaLegenda = tiposSel.length > 0 ? [...tiposSel] : [...TIPOS_OUTORGANTE_FIXOS];
 
-    if (tiposSel.length > 0) {
-        titulo = "LEGENDA DE CORES — OUTORGANTE";
-        itens = tiposSel.map(t => ({
-            label: t,
-            cor: CORES_TIPO_OUTORGANTE[t] || COR_PADRAO_MARCADOR
-        }));
+    if (tiposSel.length === 0 && filtrados.some(item => !TIPOS_OUTORGANTE_FIXOS.includes(mapearTipoOutorgante(item.issuer_type)))) {
+        tiposParaLegenda.push("Outro");
     }
+
+    const titulo = "LEGENDA DE CORES — OUTORGANTE";
+    const itens = tiposParaLegenda.map(t => ({
+        label: t,
+        cor: CORES_TIPO_OUTORGANTE[t] || COR_PADRAO_MARCADOR
+    }));
 
     legendaCoresAtuais = { titulo, itens };
 
@@ -705,7 +717,7 @@ function aplicarFiltros() {
         });
 
     foraisFiltradosAtuais = filtrados;
-    atualizarLegendaCores(tiposSel);
+    atualizarLegendaCores(tiposSel, filtrados);
 
     const featuresPontos = filtrados.map((item, idx) => ({
         type: "Feature",
@@ -715,7 +727,7 @@ function aplicarFiltros() {
             numero: idx + 1,
             mostrarNumero,
             emRevisao: Boolean(item.validation_flags && item.validation_flags.length > 0),
-            corMarcador: obterCorMarcadorItem(item, tiposSel)
+            corMarcador: obterCorMarcadorItem(item)
         }
     }));
 
@@ -755,7 +767,7 @@ function aplicarFiltros() {
                     properties: {
                         numero: idx + 1,
                         emRevisao: Boolean(item.validation_flags && item.validation_flags.length > 0),
-                        corMarcador: obterCorMarcadorItem(item, tiposSel)
+                        corMarcador: obterCorMarcadorItem(item)
                     }
                 });
             });
@@ -777,7 +789,7 @@ function aplicarFiltros() {
     document.getElementById("listaLegenda").innerHTML = filtrados.map((item, idx) => {
         const titulo = item.title || item.locality || "Foral";
         const ano = item.year ? ` (${item.year})` : "";
-        const cor = obterCorMarcadorItem(item, tiposSel);
+        const cor = obterCorMarcadorItem(item);
         const marcador = mostrarNumero
             ? `<span class="legend-num" style="color: ${cor};">${idx + 1}.</span>`
             : `<span class="legend-bullet" style="color: ${cor};">•</span>`;

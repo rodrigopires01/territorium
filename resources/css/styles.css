@@ -29,6 +29,19 @@ body {
     @apply h-9 w-auto;
 }
 
+/* Checkbox oculta e botão hambúrguer (escondidos em desktop) */
+.nav-toggle {
+    @apply hidden;
+}
+
+.hamburger-btn {
+    @apply hidden flex-col justify-center items-center gap-[5px] w-10 h-10 rounded-[6px] border-[1.5px] border-solid border-territorium-border bg-territorium-paper cursor-pointer select-none;
+}
+
+.hamburger-line {
+    @apply block w-5 h-[2px] bg-territorium-red rounded-full transition-all duration-200;
+}
+
 .menu-area {
     @apply flex items-center gap-8;
 }
@@ -112,16 +125,65 @@ body {
 }
 
 /* Área do Mapa */
+/* Área do Mapa / Carrossel na Landing Page */
+/* Área do Mapa / Carrossel na Landing Page */
 .direita {
-    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] p-3 h-full min-h-115 flex;
+    @apply bg-transparent border-0 p-0 w-full self-center;
 }
 
-.mapa-placeholder {
-    @apply flex-1 bg-[#B4C3C7] rounded-[8px] flex items-center justify-center font-cinzel text-territorium-teal font-bold text-[16px] text-center p-5;
+.hero-carousel {
+    @apply relative grid items-center w-full bg-transparent;
 }
 
+.hero-carousel-slide {
+    @apply col-start-1 row-start-1 w-full h-auto block rounded-[8px] opacity-0;
+    animation: heroCarouselFade 16s infinite ease-in-out;
+}
+
+.hero-carousel:hover .hero-carousel-slide,
+.hero-carousel:hover .hero-carousel-dot {
+    animation-play-state: paused;
+}
+
+.hero-carousel-dots {
+    @apply col-start-1 row-start-2 justify-self-center mt-3 flex items-center gap-2 py-1.5 px-3 rounded-full bg-white/90 border-[1px] border-solid border-territorium-border;
+}
+
+.hero-carousel-dot {
+    @apply block w-2 h-2 rounded-full bg-territorium-teal/35;
+    animation: heroCarouselDot 16s infinite ease-in-out;
+}
+
+@keyframes heroCarouselFade {
+    0% {
+        opacity: 0;
+    }
+    5% {
+        opacity: 1;
+    }
+    25% {
+        opacity: 1;
+    }
+    30% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes heroCarouselDot {
+    0%, 30%, 100% {
+        background-color: rgba(42, 90, 104, 0.35);
+        transform: scale(1);
+    }
+    5%, 25% {
+        background-color: #8B2628;
+        transform: scale(1.25);
+    }
+}
 /* Páginas Centradas (Registo e Login) */
-.main-registo, .main-login{
+.main-registo, .main-login {
     @apply flex-1 flex justify-center items-center py-12 px-[5%];
 }
 
@@ -182,21 +244,6 @@ body {
     @apply text-[12px] text-territorium-ink;
 }
 
-/* Responsivo */
-@media (max-width: 850px) {
-    .home-grid {
-        @apply grid-cols-[1fr];
-    }
-
-    .header,
-    .footer-top {
-        @apply flex-col gap-[15px];
-    }
-
-    .registo-card {
-        @apply py-[30px] px-6;
-    }
-}
 .citation-toast {
     @apply hidden fixed right-6 bottom-6 z-[9999];
     width: min(440px, calc(100vw - 32px));
@@ -238,4 +285,161 @@ body {
 
 .citation-toast-copy {
     @apply bg-territorium-red text-white border-none border-current rounded-[6px] py-[7px] px-3 text-[11px] font-bold cursor-pointer;
+}
+
+/* Ajustes para ecrãs mais estreitos (Desktop compacto) */
+@media (max-width: 1300px) {
+    .header {
+        @apply flex-wrap justify-between gap-4;
+    }
+
+    .menu-area {
+        @apply flex-wrap justify-center gap-4 min-w-0;
+    }
+
+    .nav,
+    .auth {
+        @apply flex-wrap justify-center;
+    }
+
+    .btn-area-pessoal {
+        @apply whitespace-normal text-center;
+        overflow-wrap: anywhere;
+    }
+
+    .footer-top {
+        @apply flex-wrap gap-3;
+    }
+}
+
+/* Menu Hambúrguer em Tablet e Telemóvel (CSS puro via checkbox) */
+@media (max-width: 1024px) {
+    .header {
+        @apply flex-row flex-wrap justify-between items-center gap-3;
+    }
+
+    .hamburger-btn {
+        @apply flex;
+    }
+
+    .menu-area {
+        @apply hidden flex-col items-center w-full gap-4 pt-4 mt-1;
+        border-top: 1px solid #E5DEC9;
+    }
+
+    .nav-toggle:checked ~ .menu-area {
+        @apply flex;
+    }
+
+    /* Animação das 3 linhas para X quando o menu está aberto */
+    .nav-toggle:checked ~ .hamburger-btn .hamburger-line:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .nav-toggle:checked ~ .hamburger-btn .hamburger-line:nth-child(2) {
+        @apply opacity-0;
+    }
+
+    .nav-toggle:checked ~ .hamburger-btn .hamburger-line:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .nav {
+        @apply flex-col items-center w-full gap-3;
+    }
+
+    .nav a {
+        @apply py-1 text-[14px];
+    }
+
+    .auth {
+        @apply flex-col items-center w-full gap-2.5 pt-2;
+    }
+
+    .auth form {
+        @apply w-full flex justify-center;
+    }
+
+    .btn-area-pessoal,
+    .btn-login,
+    .btn-registar,
+    .btn-sair {
+        @apply w-full max-w-[280px] text-center;
+    }
+}
+
+@media (max-width: 850px) {
+    .home-grid {
+        @apply grid-cols-[1fr];
+    }
+
+    .footer-top {
+        @apply flex-col gap-[15px];
+    }
+
+    .registo-card {
+        @apply py-[30px] px-6;
+    }
+}
+
+@media (max-width: 650px) {
+    .footer,
+    .footer-top {
+        @apply text-center;
+    }
+
+    .footer-links {
+        @apply leading-[2];
+    }
+
+    .footer-links a {
+        @apply inline-block;
+    }
+
+    .home-grid {
+        @apply py-6 gap-6;
+    }
+
+    .esquerda h1 {
+        @apply text-[25px];
+    }
+
+    .cards {
+        @apply gap-3;
+    }
+
+    .card {
+        @apply p-3 min-w-0;
+        overflow-wrap: anywhere;
+    }
+
+    .card strong {
+        @apply text-[26px];
+    }
+
+    .direita {
+        @apply min-h-[280px];
+    }
+
+    .hero-carousel {
+        @apply min-h-[256px];
+    }
+
+    .main-registo,
+    .main-login {
+        @apply py-6;
+    }
+
+    .registo-card,
+    .login-card {
+        @apply py-6 px-4;
+    }
+
+    .citation-toast {
+        @apply right-4 bottom-4 max-h-[85vh] overflow-y-auto;
+    }
+
+    .citation-toast-actions {
+        @apply flex-wrap;
+    }
 }

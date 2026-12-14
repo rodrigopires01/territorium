@@ -121,3 +121,21 @@
         @apply grid-cols-[1fr];
     }
 }
+
+.contact-card,
+.contact-right-col,
+.contact-input,
+.contact-select,
+.contact-textarea {
+    @apply min-w-0;
+}
+
+.info-block {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+    .contact-card {
+        @apply px-4;
+    }
+}
