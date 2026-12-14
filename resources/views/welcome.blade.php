@@ -18,7 +18,7 @@
                 </div>
                 <div class="card">
                     <strong>{{ number_format($totalEmissores ?? 0, 0, ',', '.') }}</strong>
-                    <span>OUTORGANTES<br>REGIÕES &amp; ORDENS</span>
+                    <span>OUTORGANTES</span>
                 </div>
                 <div class="card">
                     <strong>{{ number_format($totalMapas ?? 0, 0, ',', '.') }}</strong>
