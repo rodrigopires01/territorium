@@ -71,7 +71,7 @@ class LocalityController extends Controller
     {
         $validated = $request->validate([
             'name'             => ['required', 'string', 'max:255'],
-            'municipality'     => ['nullable', 'string', 'max:255'],
+            'current_municipality'     => ['nullable', 'string', 'max:255'],
             'current_district' => ['required', 'string', 'max:255'],
             'lat'              => ['required', 'numeric', 'between:-90,90'],
             'lon'              => ['required', 'numeric', 'between:-180,180'],
@@ -79,7 +79,7 @@ class LocalityController extends Controller
 
         return [
             'locality'         => $validated['name'],
-            'municipality'     => $validated['municipality'] ?: $validated['name'],
+            'current_municipality'     => $validated['current_municipality'] ?: $validated['name'],
             'current_district' => $validated['current_district'],
             'latitude'         => $validated['lat'],
             'longitude'        => $validated['lon'],

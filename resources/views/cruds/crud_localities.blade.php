@@ -41,7 +41,7 @@
                 @if($isDelete) @method('DELETE') @elseif($isEdit) @method('PUT') @endif
 
                 <div class="crud-field">
-                    <label for="name" class="crud-label">NOME DA LOCALIDADE (NAME) *</label>
+                    <label for="name" class="crud-label">NOME DA LOCALIDADE *</label>
                     <input id="name" name="name" type="text" class="crud-input"
                            value="{{ old('name', $locality->locality ?? '') }}"
                            placeholder="Ex.: Montemor-o-Velho" @disabled($isDelete) required />
@@ -49,9 +49,9 @@
 
                 <div class="crud-two-cols">
                     <div class="crud-field">
-                        <label for="municipality" class="crud-label">CONCELHO / MUNICÍPIO</label>
-                        <input id="municipality" name="municipality" type="text" class="crud-input"
-                               value="{{ old('municipality', $locality->municipality ?? '') }}"
+                        <label for="current_municipality" class="crud-label">CONCELHO ATUAL</label>
+                        <input id="current_municipality" name="current_municipality" type="text" class="crud-input"
+                               value="{{ old('current_municipality', $locality->current_municipality ?? '') }}"
                                placeholder="Ex.: Montemor-o-Velho" @disabled($isDelete) />
                     </div>
 
