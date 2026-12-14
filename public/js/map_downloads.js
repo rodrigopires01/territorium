@@ -12,7 +12,37 @@ function obterLegendaCoresAtual() {
     return { titulo: "", itens: [] };
 }
 
-function obterCorMarcadorParaExportacao(item) {
+const TONS_CINZENTO_OUTORGANTE = {
+    "Reis de Portugal": "#1F1F1F",
+    "Clero": "#4D4D4D",
+    "Ordens Militares": "#7A7A7A",
+    "Nobreza": "#A6A6A6",
+    "Condes de Portucale": "#D4D4D4",
+    "Outro": "#636363"
+};
+
+function normalizarTipoOutorganteParaExportacao(valor) {
+    const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const nVal = norm(valor);
+    if (!nVal) return "";
+    if (nVal.includes("conde") || nVal.includes("portucale")) return "Condes de Portucale";
+    if (nVal.includes("rei") || nVal.includes("coroa") || nVal.includes("monarc")) return "Reis de Portugal";
+    if (nVal.includes("ordem") || nVal.includes("militar") || nVal.includes("templ") || nVal.includes("hospital") || nVal.includes("santiago") || nVal.includes("avis") || nVal.includes("cristo")) return "Ordens Militares";
+    if (nVal.includes("clero") || nVal.includes("bispo") || nVal.includes("igreja") || nVal.includes("mosteiro") || nVal.includes("se") || nVal.includes("cabido")) return "Clero";
+    if (nVal.includes("nobrez") || nVal.includes("senhor") || nVal.includes("fidalgo") || nVal.includes("duque") || nVal.includes("marques")) return "Nobreza";
+    return String(valor || "").trim();
+}
+
+function obterTonCinzentoPorTipo(tipo) {
+    const canon = normalizarTipoOutorganteParaExportacao(tipo);
+    return TONS_CINZENTO_OUTORGANTE[canon] || TONS_CINZENTO_OUTORGANTE["Outro"];
+}
+
+function obterCorMarcadorParaExportacao(item, pretoEBranco = false) {
+    if (pretoEBranco) {
+        return obterTonCinzentoPorTipo(item.issuer_type);
+    }
+
     const legenda = obterLegendaCoresAtual();
     if (!legenda || !Array.isArray(legenda.itens) || legenda.itens.length === 0) {
         return "#8B2628";
@@ -268,11 +298,11 @@ function desenharEscalaGrafica(ctx, x, y, larguraMaxPx = 140) {
     ctx.restore();
 }
 
-function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens) {
+function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens, pretoEBranco = false) {
     ctx.save();
 
-    ctx.fillStyle = "#FAF7F2";
-    ctx.strokeStyle = "#E5DEC9";
+    ctx.fillStyle = pretoEBranco ? "#F7F7F7" : "#FAF7F2";
+    ctx.strokeStyle = pretoEBranco ? "#CCCCCC" : "#E5DEC9";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(x, y, largura, altura, 10);
@@ -283,18 +313,29 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens)
     const legendaCores = obterLegendaCoresAtual();
 
     if (legendaCores && Array.isArray(legendaCores.itens) && legendaCores.itens.length > 0) {
-        ctx.fillStyle = "#2A5A68";
+        const tituloLegenda = pretoEBranco
+            ? String(legendaCores.titulo || "").replace("LEGENDA DE CORES", "LEGENDA (TONS DE CINZENTO)")
+            : legendaCores.titulo;
+
+        ctx.fillStyle = pretoEBranco ? "#333333" : "#2A5A68";
         ctx.font = "700 12.5px Cinzel, serif";
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        ctx.fillText(legendaCores.titulo, x + 14, cursorY);
+        ctx.fillText(tituloLegenda, x + 14, cursorY);
         cursorY += 20;
 
         legendaCores.itens.forEach((it) => {
-            ctx.fillStyle = it.cor;
+            const corCirculo = pretoEBranco ? obterTonCinzentoPorTipo(it.label) : it.cor;
+
+            ctx.fillStyle = corCirculo;
             ctx.beginPath();
             ctx.arc(x + 19, cursorY + 7, 5, 0, Math.PI * 2);
             ctx.fill();
+            if (pretoEBranco) {
+                ctx.strokeStyle = "#2B2523";
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+            }
 
             ctx.fillStyle = "#2B2523";
             ctx.font = "500 13px Inter, sans-serif";
@@ -305,7 +346,7 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens)
         });
 
         cursorY += 4;
-        ctx.strokeStyle = "#E5DEC9";
+        ctx.strokeStyle = pretoEBranco ? "#D4D4D4" : "#E5DEC9";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(x + 14, cursorY);
@@ -314,17 +355,17 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens)
         cursorY += 10;
     }
 
-    ctx.fillStyle = "#8B2628";
+    ctx.fillStyle = pretoEBranco ? "#1A1A1A" : "#8B2628";
     ctx.font = "700 16px Cinzel, serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText("LISTA DE FORAIS", x + 14, cursorY);
 
-    ctx.fillStyle = "#2A5A68";
+    ctx.fillStyle = pretoEBranco ? "#444444" : "#2A5A68";
     ctx.font = "700 13px Inter, sans-serif";
     ctx.fillText(`${itens.length} ocorrências`, x + 14, cursorY + 21);
 
-    ctx.strokeStyle = "#E5DEC9";
+    ctx.strokeStyle = pretoEBranco ? "#D4D4D4" : "#E5DEC9";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x + 14, cursorY + 41);
@@ -344,7 +385,7 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens)
         const ano = item.year ? ` (${item.year})` : "";
         const prefixo = mostrarNumero ? `${idx + 1}. ` : "• ";
 
-        ctx.fillStyle = obterCorMarcadorParaExportacao(item);
+        ctx.fillStyle = obterCorMarcadorParaExportacao(item, pretoEBranco);
         ctx.font = "700 14px Inter, sans-serif";
         ctx.fillText(prefixo, x + 14, cy);
 
@@ -380,13 +421,13 @@ function calcularAlturaBarraRecorte(ctx, larguraTotal, esquerdaW) {
     return Math.max(58, 24 + linhas.length * 18);
 }
 
-function desenharBarraRecorte(ctx, x, y, largura, altura) {
+function desenharBarraRecorte(ctx, x, y, largura, altura, pretoEBranco = false) {
     ctx.save();
 
-    ctx.fillStyle = "#F9F6F0";
+    ctx.fillStyle = pretoEBranco ? "#F5F5F5" : "#F9F6F0";
     ctx.fillRect(x, y, largura, altura);
 
-    ctx.strokeStyle = "#8B2628";
+    ctx.strokeStyle = pretoEBranco ? "#333333" : "#8B2628";
     ctx.lineWidth = 1.2;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
@@ -404,14 +445,18 @@ function desenharBarraRecorte(ctx, x, y, largura, altura) {
         const logoW = (logoImg.naturalWidth / logoImg.naturalHeight) * maxLogoH;
         const logoY = y + (altura - maxLogoH) / 2;
         try {
+            if (pretoEBranco) {
+                ctx.filter = "grayscale(100%) contrast(118%)";
+            }
             ctx.drawImage(logoImg, esqX, logoY, logoW, maxLogoH);
+            ctx.filter = "none";
             esqX += logoW + 8;
         } catch (_) {
-            // Ignora caso o logo não esteja acessível
+            ctx.filter = "none";
         }
     }
 
-    ctx.fillStyle = "#8B2628";
+    ctx.fillStyle = pretoEBranco ? "#1A1A1A" : "#8B2628";
     ctx.font = "700 15px Cinzel, serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -439,15 +484,25 @@ function desenharBarraRecorte(ctx, x, y, largura, altura) {
 
     ctx.restore();
 }
+
 function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
     const mapaInstancia = obterMapaAtual();
-    if (!mapaInstancia) return null;
+    if (!mapaInstancia) {
+        console.error("Instância do mapa não encontrada para exportação.");
+        return null;
+    }
 
     const srcCanvas = mapaInstancia.getCanvas();
-    const mapW = srcCanvas.width;
-    const mapH = srcCanvas.height;
+    const dpr = window.devicePixelRatio || 1;
+    const mapW = Math.round(srcCanvas.clientWidth || (srcCanvas.width / dpr));
+    const mapH = Math.round(srcCanvas.clientHeight || (srcCanvas.height / dpr));
 
-    const listaW = Math.max(220, Math.round(mapW * 0.42));
+    if (!mapW || !mapH) {
+        console.error("Dimensões do mapa inválidas:", mapW, mapH);
+        return null;
+    }
+
+    const listaW = Math.max(240, Math.round(mapW * 0.44));
     const gutter = 16;
     const padding = 18;
     const corpoW = listaW + gutter + mapW;
@@ -455,17 +510,19 @@ function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
 
     const medidaCanvas = document.createElement("canvas");
     const medidaCtx = medidaCanvas.getContext("2d");
-    const barraRecorteH = calcularAlturaBarraRecorte(medidaCtx, corpoW, 210);
+    const barraRecorteH = calcularAlturaBarraRecorte(medidaCtx, corpoW, 250);
 
     const totalW = padding * 2 + corpoW;
     const totalH = padding * 2 + corpoH + gutter + barraRecorteH;
 
+    const escalaSegura = Math.min(escalaDpi, 4096 / Math.max(totalW, totalH));
+
     const outCanvas = document.createElement("canvas");
-    outCanvas.width = totalW * escalaDpi;
-    outCanvas.height = totalH * escalaDpi;
+    outCanvas.width = Math.round(totalW * escalaSegura);
+    outCanvas.height = Math.round(totalH * escalaSegura);
 
     const ctx = outCanvas.getContext("2d");
-    ctx.scale(escalaDpi, escalaDpi);
+    ctx.scale(escalaSegura, escalaSegura);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
@@ -479,7 +536,7 @@ function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
     const mostrarNumero = Boolean(document.getElementById("numerarPontos")?.checked);
     const itens = obterListaForaisAtual();
 
-    desenharListaEsquerda(ctx, listaX, corpoY, listaW, corpoH, mostrarNumero, itens);
+    desenharListaEsquerda(ctx, listaX, corpoY, listaW, corpoH, mostrarNumero, itens, pretoEBranco);
 
     ctx.save();
     ctx.beginPath();
@@ -493,7 +550,7 @@ function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
     ctx.filter = "none";
     ctx.restore();
 
-    ctx.strokeStyle = "#E5DEC9";
+    ctx.strokeStyle = pretoEBranco ? "#CCCCCC" : "#E5DEC9";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(mapX, corpoY, mapW, mapH, 10);
@@ -503,31 +560,50 @@ function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
     desenharEscalaGrafica(ctx, mapX + 14, corpoY + mapH - 14, 140);
 
     const barraY = padding + corpoH + gutter;
-    desenharBarraRecorte(ctx, padding, barraY, corpoW, barraRecorteH);
+    desenharBarraRecorte(ctx, padding, barraY, corpoW, barraRecorteH, pretoEBranco);
 
     return { outCanvas, totalW, totalH };
 }
 
 function exportarPranchaMapa(pretoEBranco = false, escalaDpi = 2, formato = "png") {
-    const resultado = gerarCanvasPrancha(pretoEBranco, escalaDpi);
-    if (!resultado) return false;
+    try {
+        const resultado = gerarCanvasPrancha(pretoEBranco, escalaDpi);
+        if (!resultado) return false;
 
-    const { outCanvas, totalW, totalH } = resultado;
-    const sufixo = pretoEBranco ? "pb" : "cores";
+        const { outCanvas, totalW, totalH } = resultado;
+        const sufixo = pretoEBranco ? "pb" : "cores";
 
-    if (formato === "png") {
-        outCanvas.toBlob((blob) => {
-            if (!blob) return;
-            dispararDownloadBlob(blob, `mapa_forais_${sufixo}.png`);
-        }, "image/png");
+        if (formato === "png") {
+            const nomeFicheiro = `mapa_forais_${sufixo}.png`;
+            if (typeof outCanvas.toBlob === "function") {
+                outCanvas.toBlob((blob) => {
+                    if (blob) {
+                        dispararDownloadBlob(blob, nomeFicheiro);
+                    } else {
+                        const a = document.createElement("a");
+                        a.href = outCanvas.toDataURL("image/png");
+                        a.download = nomeFicheiro;
+                        a.click();
+                    }
+                }, "image/png");
+            } else {
+                const a = document.createElement("a");
+                a.href = outCanvas.toDataURL("image/png");
+                a.download = nomeFicheiro;
+                a.click();
+            }
+            return true;
+        }
+
+        const dataUrl = outCanvas.toDataURL("image/png", 1.0);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}"><image href="${dataUrl}" x="0" y="0" width="${totalW}" height="${totalH}"/></svg>`;
+        const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8;" });
+        dispararDownloadBlob(blob, "mapa_forais.svg");
         return true;
+    } catch (err) {
+        console.error("Erro ao exportar prancha do mapa:", err);
+        return false;
     }
-
-    const dataUrl = outCanvas.toDataURL("image/png", 1.0);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}"><image href="${dataUrl}" x="0" y="0" width="${totalW}" height="${totalH}"/></svg>`;
-    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8;" });
-    dispararDownloadBlob(blob, "mapa_forais.svg");
-    return true;
 }
 
 function obterLinhasTabela() {
