@@ -6,24 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('issuers', function (Blueprint $table) {
             $table->id();
 
-            $table->string('name',);
-            $table->enum('type', ['Rei', 'Nobreza', 'Clero', 'Ordem Militar'])->default('Rei');
+            $table->string('name');
+            $table->enum('type', [
+                'Condes de Portucale',
+                'Reis de Portugal',
+                'Nobreza',
+                'Clero',
+                'Ordens Militares',
+            ])->default('Reis de Portugal');
 
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('issuers');

@@ -8,6 +8,7 @@ use App\Http\Controllers\ForalController;
 use App\Http\Controllers\IssuerController;
 use App\Http\Controllers\LocalityController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\Api\ForalApiController;
 use Illuminate\Support\Facades\Route;
 
 // Páginas públicas
@@ -39,8 +40,10 @@ Route::middleware(['auth'])->group(function () {
 
     // Gerador de mapas e registo de downloads
     Route::get('/create_map', function () {return view('create_map');})->name('create_map');
-
     Route::post('/downloads', [DownloadController::class, 'store'])->name('downloads.store');
+
+    // API Forais (produz json para create_map)
+    Route::get('/api/forais', [ForalApiController::class, 'index'])->name('api.forais');
 
     // CRUD Forais
     Route::get('/crud_forais', [ForalController::class, 'create'])->name('editor.forais.create');

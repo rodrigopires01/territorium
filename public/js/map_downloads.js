@@ -533,20 +533,35 @@ function exportarPranchaMapa(pretoEBranco = false, escalaDpi = 2, formato = "png
 
 function obterLinhasTabela() {
     const itens = obterListaForaisAtual();
-    const colunas = ["numero", "locality", "title", "year", "issuer", "issuer_type", "current_municipality", "current_district", "source", "lat", "lon"];
-    const linhas = itens.map((item, i) => [
-        i + 1,
-        item.locality ?? "",
-        item.title ?? "",
-        item.year ?? "",
-        item.issuer ?? "",
-        item.issuer_type ?? "",
-        item.current_municipality ?? "",
-        item.current_district ?? "",
-        item.source ?? "",
-        item.lat ?? "",
-        item.lon ?? ""
-    ]);
+
+    const mapaColunas = [
+        { pt: "nº",                 val: (item, i) => i + 1 },
+        { pt: "fonte publicada",    val: item => item.source ?? "" },
+        { pt: "volume",             val: item => item.volume ?? "" },
+        { pt: "nº de documento",    val: item => item.item ?? "" },
+        { pt: "página inicial",     val: item => item.page ?? "" },
+        { pt: "p. inicial",         val: item => item.ini_page ?? item["p. inicial"] ?? "" },
+        { pt: "p. final",           val: item => item.end_page ?? item["p. final"] ?? "" },
+        { pt: "título",             val: item => item.title ?? "" },
+        { pt: "data",               val: item => item.date ?? "" },
+        { pt: "ano",                val: item => item.year ?? "" },
+        { pt: "família de forais",  val: item => item.diploma_family ?? "" },
+        { pt: "localidade",         val: item => item.locality ?? "" },
+        { pt: "concelho atual",     val: item => item.current_municipality ?? "" },
+        { pt: "distrito atual",     val: item => item.current_district ?? "" },
+        { pt: "latitude",           val: item => item.lat ?? item.latitude ?? "" },
+        { pt: "longitude",          val: item => item.lon ?? item.longitude ?? "" },
+        { pt: "outorgante",         val: item => item.issuer ?? "" },
+        { pt: "tipologia",          val: item => item.issuer_type ?? item.type ?? "" },
+        { pt: "fonte manuscrita",   val: item => item.handwritten_source ?? "" },
+        { pt: "observações",        val: item => item.notes ?? "" },
+        { pt: "sumário",            val: item => item.summary ?? "" },
+        { pt: "texto original",     val: item => item.transcription ?? "" }
+    ];
+
+    const colunas = mapaColunas.map(c => c.pt);
+    const linhas = itens.map((item, i) => mapaColunas.map(c => c.val(item, i)));
+
     return { colunas, linhas };
 }
 

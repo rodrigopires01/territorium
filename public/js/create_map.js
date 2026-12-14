@@ -3,7 +3,7 @@ const URLS_DADOS = (window.MAP_CONFIG && window.MAP_CONFIG.urls) || {
     municipios: "/data/municipalities_iberia.geojson",
     riosPrincipais: "/data/main_rivers_iberia.geojson",
     riosSecundarios: "/data/secondary_rivers_iberia.geojson",
-    forais: "/data/forais.json"
+    forais: "/api/forais",
 };
 
 const ZOOM_DETALHE = 8.5;

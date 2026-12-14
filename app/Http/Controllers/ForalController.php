@@ -151,14 +151,22 @@ class ForalController extends Controller
     private function validateForal(Request $request): array
     {
         $validated = $request->validate([
-            'title'         => ['required', 'string', 'max:255'],
-            'locality_id'   => ['required', 'exists:localities,id'],
-            'issuer_id'     => ['required', 'exists:issuers,id'],
-            'year'          => ['required', 'string', 'max:20'],
-            'date'          => ['nullable', 'string', 'max:50'],
-            'source'        => ['nullable', 'string', 'max:255'],
-            'summary'       => ['nullable', 'string'],
-            'transcription' => ['nullable', 'string'],
+            'title'              => ['required', 'string', 'max:255'],
+            'locality_id'        => ['required', 'exists:localities,id'],
+            'issuer_id'          => ['required', 'exists:issuers,id'],
+            'year'               => ['required', 'string', 'max:20'],
+            'date'               => ['nullable', 'string', 'max:50'],
+            'source'             => ['nullable', 'string', 'max:255'],
+            'volume'             => ['nullable', 'integer'],
+            'item'               => ['nullable', 'integer'],
+            'page'               => ['nullable', 'integer'],
+            'ini_page'           => ['nullable', 'integer'],
+            'end_page'           => ['nullable', 'integer'],
+            'diploma_family'     => ['nullable', 'string', 'max:255'],
+            'handwritten_source' => ['nullable', 'string', 'max:255'],
+            'notes'              => ['nullable', 'string'],
+            'summary'            => ['nullable', 'string'],
+            'transcription'      => ['nullable', 'string'],
         ]);
 
         // Caso o utilizador escreva "1212-03-01" no campo ano, extrai o inteiro para `year` e guarda a data completa em `date`
