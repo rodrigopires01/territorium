@@ -8,10 +8,21 @@ use App\Http\Controllers\ForalController;
 use App\Http\Controllers\IssuerController;
 use App\Http\Controllers\LocalityController;
 use App\Http\Controllers\UserController;
+use App\Models\Download;
+use App\Models\Foral;
+use App\Models\Issuer;
+use App\Models\Locality;
 use Illuminate\Support\Facades\Route;
 
 // Páginas públicas
-Route::get('/', function () {return view('welcome');});
+Route::get('/', function () {
+    return view('welcome', [
+        'totalForais'      => Foral::count(),
+        'totalLocalidades' => Locality::count(),
+        'totalEmissores'   => Issuer::count(),
+        'totalMapas'       => Download::where('resource_type', 'image_hd')->count(),
+    ]);
+});
 
 Route::get('/about', function () {return view('about');});
 

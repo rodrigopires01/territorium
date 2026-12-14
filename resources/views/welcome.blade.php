@@ -9,19 +9,19 @@
 
             <div class="cards">
                 <div class="card">
-                    <strong>428</strong>
+                    <strong>{{ number_format($totalForais ?? 0, 0, ',', '.') }}</strong>
                     <span>FORAIS<br>GEORREFERENCIADOS</span>
                 </div>
                 <div class="card">
-                    <strong>312</strong>
+                    <strong>{{ number_format($totalLocalidades ?? 0, 0, ',', '.') }}</strong>
                     <span>LOCALIDADES<br>MAPEADAS</span>
                 </div>
                 <div class="card">
-                    <strong>46</strong>
+                    <strong>{{ number_format($totalEmissores ?? 0, 0, ',', '.') }}</strong>
                     <span>OUTORGANTES<br>REGIÕES &amp; ORDENS</span>
                 </div>
                 <div class="card">
-                    <strong>1.240</strong>
+                    <strong>{{ number_format($totalMapas ?? 0, 0, ',', '.') }}</strong>
                     <span>MAPAS GERADOS</span>
                 </div>
             </div>
