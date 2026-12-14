@@ -8,6 +8,7 @@ use App\Models\Locality;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ForalController extends Controller
@@ -24,7 +25,7 @@ class ForalController extends Controller
 
         $userId = Auth::id();
 
-        $forais = Foral::with(['locality', 'issuer', 'createdUser', 'editedUser'])
+        $forais = Foral::with(['localities', 'issuers', 'createdUser', 'editedUser'])
             ->orderBy('title')
             ->orderBy('year')
             ->get();
@@ -37,7 +38,6 @@ class ForalController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Só carrega a ficha quando o utilizador escolhe um registo no dropdown
         $selectedForal = $request->filled('foral_id')
             ? $forais->firstWhere('id', (int) $request->query('foral_id'))
             : null;
@@ -50,7 +50,7 @@ class ForalController extends Controller
             ? $emissores->firstWhere('id', (int) $request->query('issuer_id'))
             : null;
 
-        $minhasEdicoesLista = Foral::with('locality')
+        $minhasEdicoesLista = Foral::with('localities')
             ->where(function ($q) use ($userId) {
                 $q->where('created_user_id', $userId)
                     ->orWhere('edited_user_id', $userId);
@@ -79,6 +79,7 @@ class ForalController extends Controller
     public function delete(Foral $foral): View
     {
         $this->authorizeEditor();
+        $foral->load(['localities', 'issuers']);
 
         return view('cruds.crud_forais', [
             'foral'       => $foral,
@@ -103,9 +104,18 @@ class ForalController extends Controller
         $this->authorizeEditor();
 
         $dados = $this->validateForal($request);
+        $localityIds = $dados['locality_ids'];
+        $issuerIds = $dados['issuer_ids'];
+        unset($dados['locality_ids'], $dados['issuer_ids']);
+
         $dados['created_user_id'] = Auth::id();
 
-        $foral = Foral::create($dados);
+        $foral = DB::transaction(function () use ($dados, $localityIds, $issuerIds) {
+            $foral = Foral::create($dados);
+            $foral->localities()->sync($localityIds);
+            $foral->issuers()->sync($issuerIds);
+            return $foral;
+        });
 
         return redirect()
             ->route('editor.page', ['foral_id' => $foral->id])
@@ -115,6 +125,7 @@ class ForalController extends Controller
     public function edit(Foral $foral): View
     {
         $this->authorizeEditor();
+        $foral->load(['localities', 'issuers']);
 
         return view('cruds.crud_forais', [
             'foral'       => $foral,
@@ -128,9 +139,18 @@ class ForalController extends Controller
         $this->authorizeEditor();
 
         $dados = $this->validateForal($request);
+        $localityIds = $dados['locality_ids'];
+        $issuerIds = $dados['issuer_ids'];
+        unset($dados['locality_ids'], $dados['issuer_ids']);
+
         $dados['edited_user_id'] = Auth::id();
 
-        $foral->update($dados);
+        DB::transaction(function () use ($foral, $dados, $localityIds, $issuerIds) {
+            $foral->update($dados);
+            $foral->localities()->sync($localityIds);
+            $foral->issuers()->sync($issuerIds);
+            $foral->touch();
+        });
 
         return redirect()
             ->route('editor.page', ['foral_id' => $foral->id])
@@ -152,9 +172,11 @@ class ForalController extends Controller
     {
         $validated = $request->validate([
             'title'              => ['required', 'string', 'max:255'],
-            'locality_id'        => ['required', 'exists:localities,id'],
-            'issuer_id'          => ['required', 'exists:issuers,id'],
-            'year'               => ['required', 'string', 'max:20'],
+            'locality_ids'       => ['required', 'array', 'min:1'],
+            'locality_ids.*'     => ['required', 'integer', 'distinct', 'exists:localities,id'],
+            'issuer_ids'         => ['required', 'array', 'min:1'],
+            'issuer_ids.*'       => ['required', 'integer', 'distinct', 'exists:issuers,id'],
+            'year'               => ['required', 'integer', 'min:1', 'max:2100'],
             'date'               => ['nullable', 'string', 'max:50'],
             'source'             => ['nullable', 'string', 'max:255'],
             'volume'             => ['nullable', 'integer'],
@@ -167,15 +189,14 @@ class ForalController extends Controller
             'notes'              => ['nullable', 'string'],
             'summary'            => ['nullable', 'string'],
             'transcription'      => ['nullable', 'string'],
+        ], [
+            'locality_ids.required' => 'Selecione pelo menos uma localidade associada.',
+            'locality_ids.min'      => 'Selecione pelo menos uma localidade associada.',
+            'issuer_ids.required'   => 'Selecione pelo menos um outorgante.',
+            'issuer_ids.min'        => 'Selecione pelo menos um outorgante.',
         ]);
 
-        // Caso o utilizador escreva "1212-03-01" no campo ano, extrai o inteiro para `year` e guarda a data completa em `date`
-        if (preg_match('/^(\d{3,4})(-\d{2}-\d{2})$/', trim($validated['year']), $matches)) {
-            $validated['date'] = $validated['date'] ?: trim($validated['year']);
-            $validated['year'] = (int) $matches[1];
-        } else {
-            $validated['year'] = (int) preg_replace('/\D/', '', $validated['year']) ?: null;
-        }
+        $validated['year'] = (int) $validated['year'];
 
         return $validated;
     }

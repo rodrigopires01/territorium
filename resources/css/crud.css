@@ -24,8 +24,20 @@
     @apply min-w-0 mb-[18px];
 }
 
+.crud-label-row {
+    @apply flex items-center justify-between gap-2 mb-[6px];
+}
+
 .crud-label {
     @apply block font-cinzel text-[11px] font-bold text-territorium-teal mb-[6px];
+}
+
+.crud-label-row .crud-label {
+    @apply mb-0;
+}
+
+.crud-count-badge {
+    @apply font-raleway text-[11px] font-bold text-territorium-red bg-territorium-paper border border-solid border-territorium-border rounded-full px-2.5 py-0.5;
 }
 
 .crud-input,
@@ -48,6 +60,46 @@
 
 .crud-textarea {
     @apply block resize-y;
+}
+
+.crud-multi-box {
+    @apply bg-territorium-paper border border-solid border-territorium-border rounded-[6px] overflow-hidden;
+}
+
+.crud-multi-box.is-disabled {
+    @apply bg-[#EFECE6] text-[#7A726B];
+}
+
+.crud-multi-search {
+    @apply w-full py-2 px-3 bg-white border-0 border-b border-solid border-territorium-border font-inter text-[13px] text-territorium-ink;
+}
+
+.crud-multi-search:focus {
+    @apply outline-none bg-[#FFFDF9];
+}
+
+.crud-multi-list {
+    @apply max-h-[185px] overflow-y-auto p-2 flex flex-col gap-1;
+}
+
+.crud-multi-item {
+    @apply flex items-start gap-2.5 py-1.5 px-2 rounded-[5px] text-[13px] text-territorium-ink cursor-pointer leading-[1.35] select-none;
+}
+
+.crud-multi-item:hover {
+    @apply bg-white;
+}
+
+.crud-multi-item input[type="checkbox"] {
+    @apply mt-[2px] accent-territorium-teal cursor-pointer shrink-0;
+}
+
+.crud-multi-item input[type="checkbox"]:disabled {
+    @apply cursor-not-allowed;
+}
+
+.crud-multi-empty {
+    @apply py-3 px-2 text-center text-[12.5px] text-[#7A726B];
 }
 
 .crud-helper-banner {

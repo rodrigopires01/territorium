@@ -3,7 +3,7 @@ const URLS_DADOS = (window.MAP_CONFIG && window.MAP_CONFIG.urls) || {
     municipios: "/data/municipalities_iberia.geojson",
     riosPrincipais: "/data/main_rivers_iberia.geojson",
     riosSecundarios: "/data/secondary_rivers_iberia.geojson",
-    forais: "/api/forais",
+    forais: "/data/forais.json"
 };
 
 const ZOOM_DETALHE = 8.5;
@@ -64,6 +64,7 @@ let dadosForais = [];
 let foraisFiltradosAtuais = [];
 let legendaCoresAtuais = { titulo: "", itens: [] };
 let zoomMinimo = null;
+const iconesMarcadoresRegistrados = new Set();
 
 function normalizarTexto(txt) {
     return String(txt || "")
@@ -90,6 +91,145 @@ function mapearDistritoAtual(valor) {
     const n = normalizarTexto(valor);
     if (!n) return "";
     return DISTRITOS_PT_18.find(d => normalizarTexto(d) === n) || "";
+}
+
+function obterCorPorTipo(tipo) {
+    const mapeado = mapearTipoOutorgante(tipo);
+    return CORES_TIPO_OUTORGANTE[mapeado] || CORES_TIPO_OUTORGANTE["Outro"] || COR_PADRAO_MARCADOR;
+}
+
+function obterListaOutorgantesItem(item) {
+    if (Array.isArray(item.issuers) && item.issuers.length > 0) {
+        return item.issuers.map(em => ({
+            name: String(em.name || "").trim(),
+            type: mapearTipoOutorgante(em.type)
+        }));
+    }
+
+    const nomes = String(item.issuer || "")
+        .split(/\s*[,;]\s*/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+    const tiposArray = Array.isArray(item.issuer_types) ? item.issuer_types : [];
+    const tipoFallback = mapearTipoOutorgante(item.issuer_type);
+
+    if (nomes.length === 0 && tiposArray.length > 0) {
+        return tiposArray.map(t => ({ name: "", type: mapearTipoOutorgante(t) }));
+    }
+
+    return nomes.map((name, idx) => ({
+        name,
+        type: mapearTipoOutorgante(tiposArray[idx] || tipoFallback)
+    }));
+}
+
+function obterCoresMarcadorItem(item, tiposSel = []) {
+    const outorgantes = obterListaOutorgantesItem(item);
+
+    if (outorgantes.length === 0) {
+        return [obterCorPorTipo(item.issuer_type)];
+    }
+
+    // Ordena colocando primeiro os outorgantes que correspondem ao filtro ativo (se existir)
+    const ordenados = tiposSel.length > 0
+        ? [
+            ...outorgantes.filter(em => tiposSel.includes(em.type)),
+            ...outorgantes.filter(em => !tiposSel.includes(em.type))
+        ]
+        : outorgantes;
+
+    return ordenados.map(em => obterCorPorTipo(em.type));
+}
+
+function gerarCssGradienteCores(cores) {
+    if (!Array.isArray(cores) || cores.length === 0) {
+        return COR_PADRAO_MARCADOR;
+    }
+    if (cores.length === 1) {
+        return cores[0];
+    }
+
+    const passo = 360 / cores.length;
+    const fatias = cores.map((cor, idx) => {
+        const ini = (idx * passo).toFixed(2);
+        const fim = ((idx + 1) * passo).toFixed(2);
+        return `${cor} ${ini}deg ${fim}deg`;
+    });
+
+    return `conic-gradient(${fatias.join(", ")})`;
+}
+
+function criarImageDataMarcador(cores) {
+    const tamanho = 64; // pixelRatio: 2 -> 32x32px lógicos
+    const centro = tamanho / 2;
+    const raio = 24;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = tamanho;
+    canvas.height = tamanho;
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0, 0, tamanho, tamanho);
+
+    if (cores.length <= 1) {
+        ctx.beginPath();
+        ctx.arc(centro, centro, raio, 0, Math.PI * 2);
+        ctx.fillStyle = cores[0] || COR_PADRAO_MARCADOR;
+        ctx.fill();
+    } else {
+        const total = cores.length;
+        const anguloInicial = -Math.PI / 2;
+        const passo = (Math.PI * 2) / total;
+
+        for (let i = 0; i < total; i++) {
+            const a1 = anguloInicial + i * passo;
+            const a2 = anguloInicial + (i + 1) * passo;
+
+            ctx.beginPath();
+            ctx.moveTo(centro, centro);
+            ctx.arc(centro, centro, raio, a1, a2);
+            ctx.closePath();
+            ctx.fillStyle = cores[i];
+            ctx.fill();
+        }
+
+        // Linhas divisórias brancas entre fatias para distinguir sempre 2+ outorgantes
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.4;
+        for (let i = 0; i < total; i++) {
+            const ang = anguloInicial + i * passo;
+            ctx.beginPath();
+            ctx.moveTo(centro, centro);
+            ctx.lineTo(centro + Math.cos(ang) * raio, centro + Math.sin(ang) * raio);
+            ctx.stroke();
+        }
+    }
+
+    // Contorno branco exterior
+    ctx.beginPath();
+    ctx.arc(centro, centro, raio, 0, Math.PI * 2);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    return ctx.getImageData(0, 0, tamanho, tamanho);
+}
+
+function garantirIconeMarcador(cores) {
+    const lista = (Array.isArray(cores) && cores.length > 0) ? cores : [COR_PADRAO_MARCADOR];
+    const id = "marcador_" + lista.map(c => c.replace("#", "")).join("_");
+
+    if (!iconesMarcadoresRegistrados.has(id) || !map.hasImage(id)) {
+        const imgData = criarImageDataMarcador(lista);
+        if (map.hasImage(id)) {
+            map.removeImage(id);
+        }
+        map.addImage(id, imgData, { pixelRatio: 2 });
+        iconesMarcadoresRegistrados.add(id);
+    }
+
+    return id;
 }
 
 function limparNome(valor) {
@@ -332,15 +472,19 @@ const estiloMapa = {
         },
         {
             id: "pontos-forais",
-            type: "circle",
+            type: "symbol",
             source: "forais",
-            paint: {
-                "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 4.2, 10, 6.2],
-                "circle-color": ["coalesce", ["get", "corMarcador"], COR_PADRAO_MARCADOR],
-                "circle-stroke-color": "#ffffff",
-                "circle-stroke-width": 1.2,
-                "circle-opacity": 1,
-                "circle-stroke-opacity": 1
+            layout: {
+                "icon-image": ["get", "iconeMarcador"],
+                "icon-size": [
+                    "interpolate",
+                    ["linear"],
+                    ["zoom"],
+                    6, ["*", 0.42, ["coalesce", ["get", "escalaMarcador"], 1]],
+                    10, ["*", 0.62, ["coalesce", ["get", "escalaMarcador"], 1]]
+                ],
+                "icon-allow-overlap": true,
+                "icon-ignore-placement": true
             }
         },
         {
@@ -387,6 +531,21 @@ const map = new maplibregl.Map({
 window.territoriumMap = map;
 window.territoriumGetForaisFiltrados = () => foraisFiltradosAtuais;
 window.territoriumGetLegendaCores = () => legendaCoresAtuais;
+
+// Fallback automático caso o MapLibre solicite uma imagem dinâmica de marcador
+map.on("styleimagemissing", (e) => {
+    const id = e.id || "";
+    if (!id.startsWith("marcador_")) return;
+    const cores = id
+        .replace(/^marcador_/, "")
+        .split("_")
+        .filter(Boolean)
+        .map(hex => `#${hex}`);
+    if (cores.length > 0 && !map.hasImage(id)) {
+        map.addImage(id, criarImageDataMarcador(cores), { pixelRatio: 2 });
+        iconesMarcadoresRegistrados.add(id);
+    }
+});
 
 // Impede que o zoom do navegador (Ctrl/Cmd + scroll ou pinch) dê zoom simultâneo no mapa
 map.getContainer().addEventListener("wheel", (e) => {
@@ -607,7 +766,11 @@ function popularFiltros(lista) {
         </label>
     `).join("");
 
-    const nomes = [...new Set(lista.map(d => d.issuer).filter(Boolean))].sort();
+    const nomes = [
+        ...new Set(
+            lista.flatMap(d => obterListaOutorgantesItem(d).map(em => em.name)).filter(Boolean)
+        )
+    ].sort();
     const muns = [...new Set(lista.map(d => d.current_municipality).filter(Boolean))].sort();
     const nomesForais = [...new Set(lista.map(d => d.title || d.locality).filter(Boolean))].sort();
 
@@ -623,9 +786,8 @@ function popularFiltros(lista) {
     });
 }
 
-function obterCorMarcadorItem(item) {
-    const tipo = mapearTipoOutorgante(item.issuer_type);
-    return CORES_TIPO_OUTORGANTE[tipo] || CORES_TIPO_OUTORGANTE["Outro"] || COR_PADRAO_MARCADOR;
+function obterCorMarcadorItem(item, tiposSel = []) {
+    return obterCoresMarcadorItem(item, tiposSel)[0] || COR_PADRAO_MARCADOR;
 }
 
 function atualizarLegendaCores(tiposSel, filtrados = []) {
@@ -635,7 +797,13 @@ function atualizarLegendaCores(tiposSel, filtrados = []) {
 
     const tiposParaLegenda = tiposSel.length > 0 ? [...tiposSel] : [...TIPOS_OUTORGANTE_FIXOS];
 
-    if (tiposSel.length === 0 && filtrados.some(item => !TIPOS_OUTORGANTE_FIXOS.includes(mapearTipoOutorgante(item.issuer_type)))) {
+    if (
+        tiposSel.length === 0 &&
+        filtrados.some(item => {
+            const outorgantes = obterListaOutorgantesItem(item);
+            return outorgantes.some(em => em.type && !TIPOS_OUTORGANTE_FIXOS.includes(em.type));
+        })
+    ) {
         tiposParaLegenda.push("Outro");
     }
 
@@ -673,11 +841,9 @@ function aplicarFiltros() {
     const foraisSel = obterValoresDropdownCheckbox("NomeForal");
     const anoIni = parseInt(document.getElementById("anoInicial").value, 10);
     const anoFim = parseInt(document.getElementById("anoFinal").value, 10);
-    const termoBruto = document.getElementById("filtroPalavras")?.value || "";
-    const termos = termoBruto
-        .match(/"([^"]+)"|\S+/g)
-        ?.map(t => normalizarTexto(t.replace(/^"|"$/g, "")))
-        .filter(Boolean) || [];
+    const termos = document.getElementById("filtroPalavras").value
+        .toLowerCase()
+        .match(/"([^"]+)"|\S+/g)?.map(t => t.replace(/^"|"$/g, "").trim()).filter(Boolean) || [];
     const mostrarNumero = document.getElementById("numerarPontos").checked;
 
     const filtrados = dadosForais
@@ -689,11 +855,13 @@ function aplicarFiltros() {
                 return foraisSel.includes(nomeForalItem);
             }
 
-            const tipoItem = mapearTipoOutorgante(item.issuer_type);
+            const outorgantesItem = obterListaOutorgantesItem(item);
+            const tiposItem = outorgantesItem.map(em => em.type);
+            const nomesItem = outorgantesItem.map(em => em.name);
             const distItem = mapearDistritoAtual(item.current_district);
 
-            if (tiposSel.length > 0 && !tiposSel.includes(tipoItem)) return false;
-            if (tiposSel.length === 0 && nomesSel.length > 0 && !nomesSel.includes(item.issuer)) return false;
+            if (tiposSel.length > 0 && !tiposSel.some(t => tiposItem.includes(t))) return false;
+            if (tiposSel.length === 0 && nomesSel.length > 0 && !nomesSel.some(n => nomesItem.includes(n))) return false;
             if (distsSel.length > 0 && !distsSel.includes(distItem)) return false;
             if (distsSel.length === 0 && munsSel.length > 0 && !munsSel.includes(item.current_municipality)) return false;
 
@@ -703,7 +871,8 @@ function aplicarFiltros() {
             }
 
             if (termos.length > 0) {
-                const alvo = normalizarTexto(item.transcription || "");
+                const todosOutorgantesTxt = nomesItem.join(" ");
+                const alvo = `${item.locality || ""} ${item.title || ""} ${item.issuer || ""} ${todosOutorgantesTxt} ${item.current_municipality || ""} ${item.current_district || ""}`.toLowerCase();
                 if (!termos.every(p => alvo.includes(p))) return false;
             }
 
@@ -719,17 +888,31 @@ function aplicarFiltros() {
     foraisFiltradosAtuais = filtrados;
     atualizarLegendaCores(tiposSel, filtrados);
 
-    const featuresPontos = filtrados.map((item, idx) => ({
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [item.lon, item.lat] },
-        properties: {
-            ...item,
-            numero: idx + 1,
-            mostrarNumero,
-            emRevisao: Boolean(item.validation_flags && item.validation_flags.length > 0),
-            corMarcador: obterCorMarcadorItem(item)
-        }
-    }));
+    // Garante que marcadores com 2+ outorgantes ficam sempre desenhados no topo
+    // quando vários forais partilham exatamente as mesmas coordenadas (ex.: Ponte de Lima)
+    const featuresPontos = filtrados
+        .map((item, idx) => {
+            const coresMarcador = obterCoresMarcadorItem(item, tiposSel);
+            const iconeMarcador = garantirIconeMarcador(coresMarcador);
+            const escalaMarcador = coresMarcador.length > 1 ? 1.18 : 1.0;
+
+            return {
+                type: "Feature",
+                geometry: { type: "Point", coordinates: [item.lon, item.lat] },
+                properties: {
+                    ...item,
+                    numero: idx + 1,
+                    mostrarNumero,
+                    emRevisao: Boolean(item.validation_flags && item.validation_flags.length > 0),
+                    corMarcador: coresMarcador[0] || COR_PADRAO_MARCADOR,
+                    coresMarcador,
+                    numOutorgantes: coresMarcador.length,
+                    iconeMarcador,
+                    escalaMarcador
+                }
+            };
+        })
+        .sort((a, b) => a.properties.numOutorgantes - b.properties.numOutorgantes);
 
     const gruposCoord = new Map();
     filtrados.forEach((item, idx) => {
@@ -767,7 +950,7 @@ function aplicarFiltros() {
                     properties: {
                         numero: idx + 1,
                         emRevisao: Boolean(item.validation_flags && item.validation_flags.length > 0),
-                        corMarcador: obterCorMarcadorItem(item)
+                        corMarcador: obterCorMarcadorItem(item, tiposSel)
                     }
                 });
             });
@@ -789,10 +972,20 @@ function aplicarFiltros() {
     document.getElementById("listaLegenda").innerHTML = filtrados.map((item, idx) => {
         const titulo = item.title || item.locality || "Foral";
         const ano = item.year ? ` (${item.year})` : "";
-        const cor = obterCorMarcadorItem(item);
+        const cores = obterCoresMarcadorItem(item, tiposSel);
+        const corPrincipal = cores[0] || COR_PADRAO_MARCADOR;
+        const gradiente = gerarCssGradienteCores(cores);
+
+        const swatchHtml = cores.length > 1
+            ? `<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${gradiente};border:1px solid rgba(0,0,0,0.22);flex-shrink:0;"></span>`
+            : "";
+
         const marcador = mostrarNumero
-            ? `<span class="legend-num" style="color: ${cor};">${idx + 1}.</span>`
-            : `<span class="legend-bullet" style="color: ${cor};">•</span>`;
+            ? `<span class="legend-num" style="color: ${corPrincipal};">${idx + 1}.</span>${swatchHtml}`
+            : (cores.length > 1
+                ? `<span class="legend-bullet" style="width:20px;display:inline-flex;align-items:center;justify-content:center;">${swatchHtml}</span>`
+                : `<span class="legend-bullet" style="color: ${corPrincipal};">•</span>`);
+
         return `<li>${marcador}<span>${titulo}${ano}</span></li>`;
     }).join("");
 }
@@ -881,25 +1074,71 @@ async function carregarDados() {
 
 const hoverCard = document.getElementById("foralHoverCard");
 
+function parsePropArray(val) {
+    if (Array.isArray(val)) return val;
+    if (typeof val === "string" && val.trim() !== "") {
+        try {
+            const parsed = JSON.parse(val);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+    return [];
+}
+
 function exibirCardForal(e) {
     map.getCanvas().style.cursor = "pointer";
-    const p = e.features[0].properties;
-    const flags = typeof p.validation_flags === "string"
-        ? JSON.parse(p.validation_flags || "[]")
-        : (p.validation_flags || []);
+
+    // Ordena as features sob o cursor dando prioridade às que têm múltiplos outorgantes
+    const sobCursor = [...(e.features || [])].sort(
+        (a, b) => Number(b.properties.numOutorgantes || 1) - Number(a.properties.numOutorgantes || 1)
+    );
+    const principal = sobCursor[0];
+    if (!principal) return;
+
+    const p = principal.properties;
+    const flags = parsePropArray(p.validation_flags);
+    const issuersArr = parsePropArray(p.issuers);
+    const localitiesArr = parsePropArray(p.localities);
 
     const localidade = p.locality || "Foral";
     const ano = p.year ? ` (${p.year})` : "";
     const titulo = p.title || "";
-    const outorgante = `${p.issuer || "—"}${p.issuer_type ? ` (${p.issuer_type})` : ""}`;
+
+    let outorgantesHtml = "";
+    if (issuersArr.length > 1) {
+        const listaItens = issuersArr.map(em => {
+            const cor = obterCorPorTipo(em.type);
+            const tipoTxt = em.type ? ` (${em.type})` : "";
+            return `<div style="display:flex;align-items:flex-start;gap:5px;margin-top:2px;">
+                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${cor};margin-top:4px;flex-shrink:0;"></span>
+                <span>${em.name}${tipoTxt}</span>
+            </div>`;
+        }).join("");
+        outorgantesHtml = `<div class="card-linha"><strong>Outorgantes (${issuersArr.length}):</strong>${listaItens}</div>`;
+    } else if (issuersArr.length === 1) {
+        const em = issuersArr[0];
+        const cor = obterCorPorTipo(em.type);
+        const tipoTxt = em.type ? ` (${em.type})` : "";
+        outorgantesHtml = `<div class="card-linha"><strong>Outorgante:</strong> <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${cor};vertical-align:middle;margin-right:3px;"></span>${em.name}${tipoTxt}</div>`;
+    } else {
+        const outorgante = `${p.issuer || "—"}${p.issuer_type ? ` (${p.issuer_type})` : ""}`;
+        outorgantesHtml = `<div class="card-linha"><strong>Outorgante:</strong> ${outorgante}</div>`;
+    }
+
     const concelhoDistrito = [p.current_municipality, p.current_district].filter(Boolean).join(" / ") || "—";
+    const outrasLocalidades = localitiesArr.length > 1
+        ? localitiesArr.map(l => l.locality).filter(Boolean).join(", ")
+        : "";
     const fonte = p.source || "—";
 
     hoverCard.innerHTML = `
         <div class="card-titulo">${p.numero}. ${localidade}${ano}</div>
         ${titulo ? `<div class="card-subtitulo">${titulo}</div>` : ""}
-        <div class="card-linha"><strong>Outorgante:</strong> ${outorgante}</div>
+        ${outorgantesHtml}
         <div class="card-linha"><strong>Concelho / Distrito:</strong> ${concelhoDistrito}</div>
+        ${outrasLocalidades ? `<div class="card-linha"><strong>Localidades do diploma:</strong> ${outrasLocalidades}</div>` : ""}
         <div class="card-linha"><strong>Fonte:</strong> ${fonte}</div>
         ${flags.length ? `<div class="card-badge">Em validação: ${flags.join(", ")}</div>` : ""}
     `;

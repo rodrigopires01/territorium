@@ -16,6 +16,6 @@ class Locality extends Model
 
     public function forais()
     {
-        return $this->hasMany(Foral::class);
+        return $this->belongsToMany(Foral::class, 'foral_locality')->withTimestamps();
     }
 }
