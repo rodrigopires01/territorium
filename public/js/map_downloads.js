@@ -685,7 +685,7 @@ function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
             const forma = obterFormaPorTipoBw(tipoItem);
             const tonCinzento = obterTonCinzentoPorTipo(tipoItem);
 
-            desenharFormaSimbolo(ctx, forma, cx, cy, 6.5, tonCinzento, "#FFFFFF");
+            desenharFormaSimbolo(ctx, forma, cx, cy, 6.5, tonCinzento, "#2B2523");
         });
     }
 
