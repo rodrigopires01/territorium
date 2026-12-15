@@ -46,13 +46,13 @@
                 <article class="person-card">
                     <div class="person-avatar" aria-hidden="true"></div>
                     <h3 class="person-name teal">PROF. DOUTORA NÁDIA MEDEIROS</h3>
-                    <p class="person-role">Docente de Programação Web -- Orientação Técnica</p>
+                    <p class="person-role">Docente de Programação Web — Orientação Técnica</p>
                 </article>
 
                 <article class="person-card">
                     <div class="person-avatar" aria-hidden="true"></div>
                     <h3 class="person-name teal">PROF. DOUTOR MÁRIO VIANA</h3>
-                    <p class="person-role">Docente de História Medieval -- Orientação Científica</p>
+                    <p class="person-role">Docente de História Medieval de Portugal — Orientação Científica</p>
                 </article>
             </div>
         </section>
