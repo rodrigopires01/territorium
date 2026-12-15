@@ -30,8 +30,12 @@ Route::get('/about', function () {return view('about');});
 Route::get('/contacts', function () {return view('contacts');});
 
 // Autenticação
-Route::get('/register', [RegisterController::class, 'create'])->name('register');
-Route::post('/register', [RegisterController::class, 'store']);
+if (config('app.registration_enabled')) {
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store']);
+} else {
+    Route::match(['get', 'post'], '/register', fn () => abort(403, 'O registo de novas contas encontra-se temporariamente encerrado.'));
+}
 
 Route::get('/login', [LoginController::class, 'create'])->name('login');
 Route::post('/login', [LoginController::class, 'store']);

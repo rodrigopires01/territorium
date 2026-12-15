@@ -15,6 +15,11 @@ class RegisterController extends Controller
     }
 
     public function store(Request $request){
+
+        if (!config('app.registration_enabled')) {
+            abort(403, 'O registo de novas contas encontra-se temporariamente encerrado.');
+        }
+
         $validated = $request->validate(
             [
                 'firstname' => ['required', 'string', 'max:255'],
