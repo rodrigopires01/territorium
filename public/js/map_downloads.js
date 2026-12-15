@@ -478,9 +478,8 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens,
         let prefixoW = 0;
 
         if (pretoEBranco && !mostrarNumero) {
-            const tipoItem = obterTipoPrincipalItemBw(item);
-            const forma = obterFormaPorTipoBw(tipoItem);
-            const tonCinzento = obterTonCinzentoPorTipo(tipoItem);
+            const forma = obterFormaPorTipoBw(item.issuer_type);
+            const tonCinzento = obterTonCinzentoPorTipo(item.issuer_type);
             desenharFormaSimbolo(ctx, forma, x + 19, cy, 4.2, tonCinzento);
             prefixoW = 14;
         } else {

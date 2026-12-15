@@ -33,7 +33,11 @@
 
                 <div class="filter-block">
                     <span class="filter-label">3. DISTRITOS ATUAIS (Exclusivo com Município)</span>
-                    <div id="listaDistritos" class="check-list two-cols"></div>
+                    <div id="listaDistritos" class="grid grid-cols-2 max-[650px]:grid-cols-1 gap-y-[6px] gap-x-[10px] text-[12.5px]"></div>
+                    <label class="mt-2.5 pt-2.5 border-t border-[#E5DEC9] flex items-center gap-[6px] text-[12.5px] leading-[1.25] text-territorium-ink cursor-pointer">
+                        <input type="checkbox" id="incluirEspanha" class="cursor-pointer accent-territorium-teal" />
+                        <span>Incluir distritos atualmente em Espanha</span>
+                    </label>
                 </div>
 
                 <div class="filter-block">
@@ -69,7 +73,7 @@
 
                 <div class="filter-block">
                     <label for="filtroPalavras" class="filter-label">7. CONTENDO AS PALAVRAS</label>
-                    <input type="text" id="filtroPalavras" class="field-input" placeholder='Ex.: "jugada", "relego"...' />
+                    <input type="text" id="filtroPalavras" class="field-input" placeholder='Ex.: "fossado", "relego"...' />
                 </div>
 
                 <div class="filter-block">
