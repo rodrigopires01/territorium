@@ -183,20 +183,37 @@ body {
     }
 }
 /* Páginas Centradas (Registo e Login) */
+/* Páginas Centradas (Registo e Login) */
 .main-registo, .main-login {
     @apply flex-1 flex justify-center items-center py-12 px-[5%];
 }
 
 .registo-card, .login-card {
-    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] w-full max-w-130 py-10 px-12;
+    @apply bg-white border-[1px] border-solid border-territorium-border rounded-[12px] w-full max-w-130 py-10 px-12 shadow-sm;
 }
 
 .registo-card h1, .login-card h1 {
-    @apply font-cinzel text-territorium-red text-[22px] font-bold text-center mb-7;
+    @apply font-cinzel text-territorium-red text-[22px] font-bold text-center mb-2;
+}
+
+.auth-subtitle {
+    @apply text-center text-[13px] text-territorium-ink/75 mb-7;
+}
+
+.auth-status {
+    @apply mb-4 rounded-[6px] bg-emerald-50 border-[1px] border-solid border-emerald-200 px-4 py-3 text-[13px] text-emerald-800;
+}
+
+.form-row {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-4;
 }
 
 .form-group {
     @apply mb-[18px];
+}
+
+.form-group-compact {
+    @apply mb-2;
 }
 
 .form-group label {
@@ -205,16 +222,57 @@ body {
 
 .form-group input,
 .form-group select {
-    @apply w-full py-3 px-[14px] bg-territorium-paper border-[1px] border-solid border-territorium-border rounded-[6px] font-inter text-[14px] text-territorium-ink;
+    @apply w-full py-3 px-[14px] bg-territorium-paper border-[1px] border-solid border-territorium-border rounded-[6px] font-inter text-[14px] text-territorium-ink transition-colors;
 }
 
 .form-group input:focus,
 .form-group select:focus {
-    @apply outline-none border-territorium-teal;
+    @apply outline-none border-territorium-teal bg-white;
+}
+
+.form-group input.input-error,
+.form-group select.input-error {
+    @apply border-territorium-red;
+}
+
+.field-error {
+    @apply mt-1.5 text-[12px] text-territorium-red;
+}
+
+.auth-forgot-row {
+    @apply flex justify-end mb-4;
+}
+
+.auth-errors {
+    @apply mb-4 rounded-[6px] bg-red-50 border-[1px] border-solid border-territorium-red/30 px-4 py-3 text-[13px] text-territorium-red;
+}
+
+.auth-errors ul {
+    @apply list-disc list-inside space-y-1;
 }
 
 .btn-submit {
-    @apply w-full p-[14px] mt-[10px] bg-territorium-gold text-white border-none border-current text-[13px] cursor-pointer;
+    @apply w-full p-[14px] mt-[10px] bg-territorium-gold text-white border-none border-current text-[13px] cursor-pointer transition-colors;
+}
+
+.btn-submit:hover {
+    @apply bg-territorium-amber;
+}
+
+.auth-switch {
+    @apply mt-5 text-center text-[13px] text-territorium-ink/80;
+}
+
+.auth-link {
+    @apply font-semibold text-territorium-teal no-underline;
+}
+
+.auth-link:hover {
+    @apply text-territorium-dark-teal underline;
+}
+
+.auth-forgot-row .auth-link {
+    @apply text-[12px] font-medium;
 }
 
 /* Rodapé */

@@ -15,17 +15,31 @@ class RegisterController extends Controller
     }
 
     public function store(Request $request){
-        $request->validate([
-            'primeiro_nome' => 'required',
-            'ultimo_nome' => 'required',
-            'username' => 'required|unique:users',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:8|confirmed',
-        ]);
+        $validated = $request->validate(
+            [
+                'firstname' => ['required', 'string', 'max:255'],
+                'lastname'  => ['required', 'string', 'max:255'],
+                'username'  => ['required', 'string', 'max:255', 'unique:users,username'],
+                'email'     => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+                'password'  => ['required', 'string', 'min:8', 'confirmed'],
+            ],
+            [
+                'firstname.required' => 'O primeiro nome é obrigatório.',
+                'lastname.required'  => 'O apelido é obrigatório.',
+                'username.required'  => 'O nome de utilizador é obrigatório.',
+                'username.unique'    => 'Este nome de utilizador já se encontra registado.',
+                'email.required'     => 'O endereço de e-mail é obrigatório.',
+                'email.email'        => 'Introduza um endereço de e-mail válido.',
+                'email.unique'       => 'Este endereço de e-mail já se encontra registado.',
+                'password.required'  => 'A palavra-passe é obrigatória.',
+                'password.min'       => 'A palavra-passe deve ter pelo menos :min caracteres.',
+                'password.confirmed' => 'A confirmação da palavra-passe não coincide.',
+            ]
+        );
 
         $user = User::create([
-            'firstname' => $request->primeiro_nome,
-            'lastname' => $request->ultimo_nome,
+            'firstname' => $request->firstname,
+            'lastname' => $request->lastname,
             'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
