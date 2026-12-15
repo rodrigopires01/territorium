@@ -871,8 +871,7 @@ function aplicarFiltros() {
             }
 
             if (termos.length > 0) {
-                const todosOutorgantesTxt = nomesItem.join(" ");
-                const alvo = `${item.locality || ""} ${item.title || ""} ${item.issuer || ""} ${todosOutorgantesTxt} ${item.current_municipality || ""} ${item.current_district || ""}`.toLowerCase();
+                const alvo = normalizarTexto(item.transcription || "");
                 if (!termos.every(p => alvo.includes(p))) return false;
             }
 
