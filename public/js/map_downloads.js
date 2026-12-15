@@ -44,11 +44,32 @@ function normalizarTipoOutorganteParaExportacao(valor) {
 
 function obterTipoPrincipalItemBw(item) {
     const tiposSel = [...document.querySelectorAll('input[name="tipoOutorgante"]:checked')].map(el => el.value);
-    if (Array.isArray(item.issuers) && item.issuers.length > 0) {
-        const tiposItem = item.issuers.map(em => normalizarTipoOutorganteParaExportacao(em.type)).filter(Boolean);
+
+    let issuersArr = item.issuers;
+    if (typeof issuersArr === "string" && issuersArr.trim()) {
+        try {
+            issuersArr = JSON.parse(issuersArr);
+        } catch {
+            issuersArr = [];
+        }
+    }
+
+    if (Array.isArray(issuersArr) && issuersArr.length > 0) {
+        const tiposItem = issuersArr
+            .map(em => normalizarTipoOutorganteParaExportacao(em && em.type))
+            .filter(Boolean);
         const matching = tiposSel.length > 0 ? tiposItem.find(t => tiposSel.includes(t)) : null;
         return matching || tiposItem[0] || item.issuer_type || "Outro";
     }
+
+    if (Array.isArray(item.issuer_types) && item.issuer_types.length > 0) {
+        const tiposItem = item.issuer_types
+            .map(t => normalizarTipoOutorganteParaExportacao(t))
+            .filter(Boolean);
+        const matching = tiposSel.length > 0 ? tiposItem.find(t => tiposSel.includes(t)) : null;
+        return matching || tiposItem[0] || item.issuer_type || "Outro";
+    }
+
     return item.issuer_type || "Outro";
 }
 
@@ -478,8 +499,9 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens,
         let prefixoW = 0;
 
         if (pretoEBranco && !mostrarNumero) {
-            const forma = obterFormaPorTipoBw(item.issuer_type);
-            const tonCinzento = obterTonCinzentoPorTipo(item.issuer_type);
+            const tipoItem = obterTipoPrincipalItemBw(item);
+            const forma = obterFormaPorTipoBw(tipoItem);
+            const tonCinzento = obterTonCinzentoPorTipo(tipoItem);
             desenharFormaSimbolo(ctx, forma, x + 19, cy, 4.2, tonCinzento);
             prefixoW = 14;
         } else {
@@ -648,6 +670,25 @@ function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
     }
     ctx.drawImage(srcCanvas, mapX, corpoY, mapW, mapH);
     ctx.filter = "none";
+
+    if (pretoEBranco) {
+        itens.forEach((item) => {
+            const lon = Number(item.lon);
+            const lat = Number(item.lat);
+            if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
+
+            const pt = mapaInstancia.project([lon, lat]);
+            const cx = mapX + pt.x;
+            const cy = corpoY + pt.y;
+
+            const tipoItem = obterTipoPrincipalItemBw(item);
+            const forma = obterFormaPorTipoBw(tipoItem);
+            const tonCinzento = obterTonCinzentoPorTipo(tipoItem);
+
+            desenharFormaSimbolo(ctx, forma, cx, cy, 7.5, tonCinzento, "#FFFFFF");
+        });
+    }
+
     ctx.restore();
 
     ctx.strokeStyle = pretoEBranco ? "#CCCCCC" : "#E5DEC9";
@@ -667,19 +708,7 @@ function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
 
 function exportarPranchaMapa(pretoEBranco = false, escalaDpi = 2, formato = "png") {
     try {
-        if (pretoEBranco) {
-            window.territoriumRenderMarcadoresBw?.(true);
-        }
-
-        let resultado = null;
-        try {
-            resultado = gerarCanvasPrancha(pretoEBranco, escalaDpi);
-        } finally {
-            if (pretoEBranco) {
-                window.territoriumRenderMarcadoresBw?.(false);
-            }
-        }
-
+        const resultado = gerarCanvasPrancha(pretoEBranco, escalaDpi);
         if (!resultado) return false;
 
         const { outCanvas, totalW, totalH } = resultado;
