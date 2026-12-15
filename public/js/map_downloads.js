@@ -313,16 +313,17 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens,
     const legendaCores = obterLegendaCoresAtual();
 
     if (legendaCores && Array.isArray(legendaCores.itens) && legendaCores.itens.length > 0) {
-        const tituloLegenda = pretoEBranco
-            ? String(legendaCores.titulo || "").replace("LEGENDA DE CORES", "LEGENDA (TONS DE CINZENTO)")
-            : legendaCores.titulo;
+        const tituloLegenda = String(legendaCores.titulo || "").replace("LEGENDA DE CORES", "LEGENDA");
 
         ctx.fillStyle = pretoEBranco ? "#333333" : "#2A5A68";
-        ctx.font = "700 12.5px Cinzel, serif";
+        ctx.font = "700 11.5px Cinzel, serif";
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        ctx.fillText(tituloLegenda, x + 14, cursorY);
-        cursorY += 20;
+        const linhasTitulo = quebrarTextoEmLinhas(ctx, tituloLegenda, largura - 28);
+        linhasTitulo.forEach((linha, idx) => {
+            ctx.fillText(linha, x + 14, cursorY + idx * 15);
+        });
+        cursorY += linhasTitulo.length * 15 + 5;
 
         legendaCores.itens.forEach((it) => {
             const corCirculo = pretoEBranco ? obterTonCinzentoPorTipo(it.label) : it.cor;
