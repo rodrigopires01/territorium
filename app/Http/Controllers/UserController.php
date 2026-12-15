@@ -53,7 +53,7 @@ class UserController extends Controller
         $users = User::orderBy('firstname')->orderBy('lastname')->get();
 
         // 3. Histórico Global de Edições (Forais, Emissores e Localidades)
-        $foraisFeed = Foral::with(['locality', 'createdUser', 'editedUser'])
+        $foraisFeed = Foral::with(['localities', 'createdUser', 'editedUser'])
             ->latest('updated_at')
             ->take(10)
             ->get()
@@ -63,8 +63,8 @@ class UserController extends Controller
 
                 $acao = $foiEditado ? 'Editou' : 'Criou';
                 $autorObj = $foiEditado ? ($foral->editedUser ?? $foral->createdUser) : $foral->createdUser;
-
-                $nomeLocal = $foral->locality?->locality ?? $foral->title ?? "Foral #{$foral->id}";
+                $nomesLocais = $foral->localities->pluck('locality')->filter()->implode(', ');
+                $nomeLocal = $nomesLocais !== '' ? $nomesLocais : ($foral->title ?: "Foral #{$foral->id}");
                 $ano = $foral->year ? " -- {$foral->year}" : '';
 
                 return [

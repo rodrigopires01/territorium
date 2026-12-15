@@ -232,6 +232,116 @@ function garantirIconeMarcador(cores) {
     return id;
 }
 
+const FORMAS_BW = {
+    "Reis de Portugal": "circle",
+    "Clero": "square",
+    "Ordens Militares": "diamond",
+    "Nobreza": "triangle",
+    "Condes de Portucale": "cross",
+    "Outro": "star"
+};
+
+const CINZAS_BW = {
+    "Reis de Portugal": "#1F1F1F",
+    "Clero": "#4D4D4D",
+    "Ordens Militares": "#7A7A7A",
+    "Nobreza": "#A6A6A6",
+    "Condes de Portucale": "#D4D4D4",
+    "Outro": "#636363"
+};
+
+function garantirIconeMarcadorBw(tipo) {
+    const tipoCanon = mapearTipoOutorgante(tipo) || "Outro";
+    const id = "bw_" + normalizarTexto(tipoCanon).replace(/\W+/g, "_");
+    if (map.hasImage(id)) return id;
+
+    const forma = FORMAS_BW[tipoCanon] || "star";
+    const cor = CINZAS_BW[tipoCanon] || "#636363";
+    const size = 64, c = 32, r = 22;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.beginPath();
+
+    switch (forma) {
+        case "square":
+            ctx.rect(c - r, c - r, r * 2, r * 2);
+            break;
+        case "diamond":
+            ctx.moveTo(c, c - r); ctx.lineTo(c + r, c);
+            ctx.lineTo(c, c + r); ctx.lineTo(c - r, c);
+            ctx.closePath();
+            break;
+        case "triangle":
+            ctx.moveTo(c, c - r); ctx.lineTo(c + r, c + r); ctx.lineTo(c - r, c + r);
+            ctx.closePath();
+            break;
+        case "cross": {
+            const b = r * 0.42;
+            ctx.rect(c - b, c - r, b * 2, r * 2);
+            ctx.rect(c - r, c - b, r * 2, b * 2);
+            break;
+        }
+        case "star": {
+            for (let i = 0; i < 10; i++) {
+                const rad = i % 2 === 0 ? r * 1.15 : r * 0.5;
+                const ang = (i * Math.PI) / 5 - Math.PI / 2;
+                const px = c + Math.cos(ang) * rad;
+                const py = c + Math.sin(ang) * rad;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            break;
+        }
+        default:
+            ctx.arc(c, c, r, 0, Math.PI * 2);
+    }
+
+    ctx.fillStyle = cor;
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    map.addImage(id, ctx.getImageData(0, 0, size, size), { pixelRatio: 2 });
+    return id;
+}
+
+window.territoriumRenderMarcadoresBw = function (ativo) {
+    const src = map.getSource("forais");
+    if (!src) return;
+
+    const tiposSel = obterTiposSelecionados();
+    const features = foraisFiltradosAtuais
+        .map((item, idx) => {
+            const cores = obterCoresMarcadorItem(item, tiposSel);
+            const outorgantes = obterListaOutorgantesItem(item);
+            const matching = tiposSel.length > 0 ? outorgantes.find(em => tiposSel.includes(em.type)) : null;
+            const tipo = (matching ? matching.type : outorgantes[0]?.type) || item.issuer_type || "Outro";
+
+            return {
+                type: "Feature",
+                geometry: { type: "Point", coordinates: [item.lon, item.lat] },
+                properties: {
+                    ...item,
+                    numero: idx + 1,
+                    mostrarNumero: Boolean(document.getElementById("numerarPontos")?.checked),
+                    emRevisao: Boolean(item.validation_flags && item.validation_flags.length > 0),
+                    corMarcador: cores[0] || COR_PADRAO_MARCADOR,
+                    coresMarcador: cores,
+                    numOutorgantes: cores.length,
+                    iconeMarcador: ativo ? garantirIconeMarcadorBw(tipo) : garantirIconeMarcador(cores),
+                    escalaMarcador: !ativo && cores.length > 1 ? 1.18 : 1.0
+                }
+            };
+        })
+        .sort((a, b) => a.properties.numOutorgantes - b.properties.numOutorgantes);
+
+    src.setData({ type: "FeatureCollection", features });
+};
+
 function limparNome(valor) {
     if (!valor) return "";
     let s = String(valor).trim();

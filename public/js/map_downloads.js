@@ -42,6 +42,16 @@ function normalizarTipoOutorganteParaExportacao(valor) {
     return String(valor || "").trim();
 }
 
+function obterTipoPrincipalItemBw(item) {
+    const tiposSel = [...document.querySelectorAll('input[name="tipoOutorgante"]:checked')].map(el => el.value);
+    if (Array.isArray(item.issuers) && item.issuers.length > 0) {
+        const tiposItem = item.issuers.map(em => normalizarTipoOutorganteParaExportacao(em.type)).filter(Boolean);
+        const matching = tiposSel.length > 0 ? tiposItem.find(t => tiposSel.includes(t)) : null;
+        return matching || tiposItem[0] || item.issuer_type || "Outro";
+    }
+    return item.issuer_type || "Outro";
+}
+
 function obterTonCinzentoPorTipo(tipo) {
     const canon = normalizarTipoOutorganteParaExportacao(tipo);
     return TONS_CINZENTO_OUTORGANTE[canon] || TONS_CINZENTO_OUTORGANTE["Outro"];
@@ -112,7 +122,7 @@ function desenharFormaSimbolo(ctx, forma, cx, cy, raio, preenchimento, contorno 
 
 function obterCorMarcadorParaExportacao(item, pretoEBranco = false) {
     if (pretoEBranco) {
-        return obterTonCinzentoPorTipo(item.issuer_type);
+        return obterTonCinzentoPorTipo(obterTipoPrincipalItemBw(item));
     }
 
     const legenda = obterLegendaCoresAtual();
@@ -657,7 +667,19 @@ function gerarCanvasPrancha(pretoEBranco = false, escalaDpi = 2) {
 
 function exportarPranchaMapa(pretoEBranco = false, escalaDpi = 2, formato = "png") {
     try {
-        const resultado = gerarCanvasPrancha(pretoEBranco, escalaDpi);
+        if (pretoEBranco) {
+            window.territoriumRenderMarcadoresBw?.(true);
+        }
+
+        let resultado = null;
+        try {
+            resultado = gerarCanvasPrancha(pretoEBranco, escalaDpi);
+        } finally {
+            if (pretoEBranco) {
+                window.territoriumRenderMarcadoresBw?.(false);
+            }
+        }
+
         if (!resultado) return false;
 
         const { outCanvas, totalW, totalH } = resultado;
