@@ -846,29 +846,40 @@ function aplicarFiltros() {
         .map(t => normalizarTexto(t.replace(/^"|"$/g, "")))
         .filter(Boolean);
     const mostrarNumero = document.getElementById("numerarPontos").checked;
+    const incluirEspanha = Boolean(document.getElementById("incluirEspanha")?.checked);
 
     const filtrados = dadosForais
         .filter(item => {
             if (item.lat == null || item.lon == null) return false;
             const nomeForalItem = item.title || item.locality || "";
 
-            if (foraisSel.length > 0) {
-                return foraisSel.includes(nomeForalItem);
-            }
-
             const outorgantesItem = obterListaOutorgantesItem(item);
             const tiposItem = outorgantesItem.map(em => em.type);
             const nomesItem = outorgantesItem.map(em => em.name);
             const distItem = mapearDistritoAtual(item.current_district);
+            const ehEspanha = distItem === "";
 
-            if (tiposSel.length > 0 && !tiposSel.some(t => tiposItem.includes(t))) return false;
-            if (tiposSel.length === 0 && nomesSel.length > 0 && !nomesSel.some(n => nomesItem.includes(n))) return false;
-            if (distsSel.length > 0 && !distsSel.includes(distItem)) return false;
-            if (distsSel.length === 0 && munsSel.length > 0 && !munsSel.includes(item.current_municipality)) return false;
+            if (foraisSel.length > 0) {
+                if (!foraisSel.includes(nomeForalItem)) return false;
+            } else {
+                if (tiposSel.length > 0 && !tiposSel.some(t => tiposItem.includes(t))) return false;
+                if (tiposSel.length === 0 && nomesSel.length > 0 && !nomesSel.some(n => nomesItem.includes(n))) return false;
 
-            if (item.year != null) {
-                if (!Number.isNaN(anoIni) && item.year < anoIni) return false;
-                if (!Number.isNaN(anoFim) && item.year > anoFim) return false;
+                if (distsSel.length > 0) {
+                    const correspondeDistritoPt = !ehEspanha && distsSel.includes(distItem);
+                    const correspondeEspanha = incluirEspanha && ehEspanha;
+                    if (!correspondeDistritoPt && !correspondeEspanha) return false;
+                } else if (munsSel.length > 0) {
+                    if (!munsSel.includes(item.current_municipality)) return false;
+                    if (!incluirEspanha && ehEspanha) return false;
+                } else if (!incluirEspanha && ehEspanha) {
+                    return false;
+                }
+
+                if (item.year != null) {
+                    if (!Number.isNaN(anoIni) && item.year < anoIni) return false;
+                    if (!Number.isNaN(anoFim) && item.year > anoFim) return false;
+                }
             }
 
             if (termos.length > 0) {
@@ -878,12 +889,6 @@ function aplicarFiltros() {
 
             return true;
         })
-        .sort((a, b) => {
-            const lonA = Number(a.lon);
-            const lonB = Number(b.lon);
-            if (lonA !== lonB) return lonA - lonB;
-            return Number(b.lat) - Number(a.lat);
-        });
 
     foraisFiltradosAtuais = filtrados;
     atualizarLegendaCores(tiposSel, filtrados);
@@ -1170,6 +1175,14 @@ map.on("mouseleave", "pontos-forais", ocultarCardForal);
     el.addEventListener("input", aplicarFiltros);
     el.addEventListener("change", aplicarFiltros);
 });
+
+const chkEspanhaEl = document.getElementById("incluirEspanha");
+if (chkEspanhaEl) {
+    chkEspanhaEl.addEventListener("change", () => {
+        atualizarExclusividadeFiltros();
+        aplicarFiltros();
+    });
+}
 
 document.getElementById("btnLimparFiltros").addEventListener("click", () => {
     document.querySelectorAll('input[name="tipoOutorgante"], input[name="distritoAtual"]').forEach(c => { c.checked = false; });
