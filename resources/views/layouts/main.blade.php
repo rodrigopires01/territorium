@@ -53,7 +53,9 @@
                 </form>
             @else
                 <a href="/login" class="btn-login">LOGIN</a>
-                <a href="/register" class="btn-registar">REGISTAR</a>
+                @if (config('app.registration_enabled'))
+                    <a href="/register" class="btn-registar">REGISTAR</a>
+                @endif
             @endauth
         </div>
     </div>

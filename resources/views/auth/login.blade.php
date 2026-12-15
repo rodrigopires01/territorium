@@ -77,12 +77,14 @@
                 </button>
 
                 {{-- Link: Não tem conta? Cria uma agora! --}}
-                <p class="auth-switch">
-                    Não tem conta?
-                    <a href="{{ Route::has('register') ? route('register') : url('/register') }}" class="auth-link">
-                        Cria uma agora!
-                    </a>
-                </p>
+                @if (config('app.registration_enabled'))
+                    <p class="auth-switch">
+                        Não tem conta?
+                        <a href="{{ Route::has('register') ? route('register') : url('/register') }}" class="auth-link">
+                            Cria uma agora!
+                        </a>
+                    </p>
+                @endif
             </form>
         </div>
     </div>
