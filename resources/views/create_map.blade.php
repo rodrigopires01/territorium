@@ -34,7 +34,7 @@
                 <div class="filter-block">
                     <span class="filter-label">3. DISTRITOS ATUAIS (Exclusivo com Município)</span>
                     <div id="listaDistritos" class="grid grid-cols-2 max-[650px]:grid-cols-1 gap-y-[6px] gap-x-[10px] text-[12.5px]"></div>
-                    <label class="mt-2.5 pt-2.5 border-t border-solid border-territorium-border flex items-center gap-[6px] text-[12.5px] leading-[1.25] text-territorium-ink cursor-pointer">
+                    <label class="mt-2.5 pt-2.5 border-t border-[#E5DEC9] flex items-center gap-[6px] text-[12.5px] leading-[1.25] text-territorium-ink cursor-pointer">
                         <input type="checkbox" id="incluirEspanha" class="cursor-pointer accent-territorium-teal" />
                         <span>Incluir distritos atualmente em Espanha</span>
                     </label>
