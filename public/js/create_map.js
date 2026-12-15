@@ -890,6 +890,22 @@ function aplicarFiltros() {
             return true;
         })
 
+        .sort((a, b) => {
+            const lonA = Number(a.lon);
+            const lonB = Number(b.lon);
+            const latA = Number(a.lat);
+            const latB = Number(b.lat);
+
+            // Se estiverem na mesma coluna/faixa aproximada de longitude, ordena de cima para baixo (maior lat primeiro)
+            if (Math.abs(lonA - lonB) < 0.05) {
+                if (latB !== latA) return latB - latA;
+                return lonA - lonB;
+            }
+
+            // Caso contrário, ordena da esquerda para a direita (menor lon primeiro)
+            return lonA - lonB;
+        });
+
     foraisFiltradosAtuais = filtrados;
     atualizarLegendaCores(tiposSel, filtrados);
 
@@ -1186,6 +1202,8 @@ if (chkEspanhaEl) {
 
 document.getElementById("btnLimparFiltros").addEventListener("click", () => {
     document.querySelectorAll('input[name="tipoOutorgante"], input[name="distritoAtual"]').forEach(c => { c.checked = false; });
+    const chkEsp = document.getElementById("incluirEspanha");
+    if (chkEsp) chkEsp.checked = false;
     resetarDropdownParaTodos("OutorganteNome");
     resetarDropdownParaTodos("Municipio");
     resetarDropdownParaTodos("NomeForal");
