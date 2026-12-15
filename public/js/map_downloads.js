@@ -85,8 +85,13 @@ function obterFiltrosUtilizadosTexto() {
     }
 
     const distritos = [...document.querySelectorAll('input[name="distritoAtual"]:checked')].map(el => el.value);
-    if (distritos.length > 0) {
+    const incluirEspanha = Boolean(document.getElementById("incluirEspanha")?.checked);
+    if (distritos.length > 0 && incluirEspanha) {
+        partes.push(`Distritos: ${distritos.join(", ")} + Espanha`);
+    } else if (distritos.length > 0) {
         partes.push(`Distritos: ${distritos.join(", ")}`);
+    } else if (incluirEspanha) {
+        partes.push("Inclui distritos em Espanha");
     }
 
     const municipios = [...document.querySelectorAll('input[name="optMunicipio"]:checked')].map(el => el.value);
@@ -137,6 +142,11 @@ function obterFiltrosEstruturados(formato) {
     const distritos = [...document.querySelectorAll('input[name="distritoAtual"]:checked')].map(el => el.value);
     if (distritos.length > 0) {
         dados.distritos = distritos;
+    }
+
+    const incluirEspanha = Boolean(document.getElementById("incluirEspanha")?.checked);
+    if (incluirEspanha) {
+        dados.incluir_espanha = true;
     }
 
     const municipios = [...document.querySelectorAll('input[name="optMunicipio"]:checked')].map(el => el.value);
