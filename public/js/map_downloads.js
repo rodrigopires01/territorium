@@ -21,6 +21,15 @@ const TONS_CINZENTO_OUTORGANTE = {
     "Outro": "#636363"
 };
 
+const FORMAS_OUTORGANTE_BW = {
+    "Reis de Portugal": "circle",
+    "Clero": "square",
+    "Ordens Militares": "diamond",
+    "Nobreza": "triangle",
+    "Condes de Portucale": "cross",
+    "Outro": "star"
+};
+
 function normalizarTipoOutorganteParaExportacao(valor) {
     const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     const nVal = norm(valor);
@@ -36,6 +45,69 @@ function normalizarTipoOutorganteParaExportacao(valor) {
 function obterTonCinzentoPorTipo(tipo) {
     const canon = normalizarTipoOutorganteParaExportacao(tipo);
     return TONS_CINZENTO_OUTORGANTE[canon] || TONS_CINZENTO_OUTORGANTE["Outro"];
+}
+
+function obterFormaPorTipoBw(tipo) {
+    const canon = normalizarTipoOutorganteParaExportacao(tipo);
+    return FORMAS_OUTORGANTE_BW[canon] || "star";
+}
+
+function desenharFormaSimbolo(ctx, forma, cx, cy, raio, preenchimento, contorno = "#2B2523") {
+    ctx.save();
+    ctx.fillStyle = preenchimento;
+    ctx.strokeStyle = contorno;
+    ctx.lineWidth = 1.1;
+
+    ctx.beginPath();
+    if (forma === "square") {
+        ctx.rect(cx - raio, cy - raio, raio * 2, raio * 2);
+    } else if (forma === "diamond") {
+        ctx.moveTo(cx, cy - raio * 1.2);
+        ctx.lineTo(cx + raio * 1.15, cy);
+        ctx.lineTo(cx, cy + raio * 1.2);
+        ctx.lineTo(cx - raio * 1.15, cy);
+        ctx.closePath();
+    } else if (forma === "triangle") {
+        ctx.moveTo(cx, cy - raio * 1.15);
+        ctx.lineTo(cx + raio * 1.1, cy + raio * 0.95);
+        ctx.lineTo(cx - raio * 1.1, cy + raio * 0.95);
+        ctx.closePath();
+    } else if (forma === "cross") {
+        const b = raio * 0.42;
+        const l = raio * 1.1;
+        ctx.moveTo(cx - b, cy - l);
+        ctx.lineTo(cx + b, cy - l);
+        ctx.lineTo(cx + b, cy - b);
+        ctx.lineTo(cx + l, cy - b);
+        ctx.lineTo(cx + l, cy + b);
+        ctx.lineTo(cx + b, cy + b);
+        ctx.lineTo(cx + b, cy + l);
+        ctx.lineTo(cx - b, cy + l);
+        ctx.lineTo(cx - b, cy + b);
+        ctx.lineTo(cx - l, cy + b);
+        ctx.lineTo(cx - l, cy - b);
+        ctx.lineTo(cx - b, cy - b);
+        ctx.closePath();
+    } else if (forma === "star") {
+        const pontas = 5;
+        const rExt = raio * 1.2;
+        const rInt = raio * 0.52;
+        for (let i = 0; i < pontas * 2; i++) {
+            const r = i % 2 === 0 ? rExt : rInt;
+            const ang = (i * Math.PI) / pontas - Math.PI / 2;
+            const px = cx + Math.cos(ang) * r;
+            const py = cy + Math.sin(ang) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+    } else {
+        ctx.arc(cx, cy, raio, 0, Math.PI * 2);
+    }
+
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
 }
 
 function obterCorMarcadorParaExportacao(item, pretoEBranco = false) {
@@ -336,16 +408,15 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens,
         cursorY += linhasTitulo.length * 15 + 5;
 
         legendaCores.itens.forEach((it) => {
-            const corCirculo = pretoEBranco ? obterTonCinzentoPorTipo(it.label) : it.cor;
-
-            ctx.fillStyle = corCirculo;
-            ctx.beginPath();
-            ctx.arc(x + 19, cursorY + 7, 5, 0, Math.PI * 2);
-            ctx.fill();
             if (pretoEBranco) {
-                ctx.strokeStyle = "#2B2523";
-                ctx.lineWidth = 0.8;
-                ctx.stroke();
+                const forma = obterFormaPorTipoBw(it.label);
+                const tonCinzento = obterTonCinzentoPorTipo(it.label);
+                desenharFormaSimbolo(ctx, forma, x + 19, cursorY + 7, 5, tonCinzento);
+            } else {
+                ctx.fillStyle = it.cor;
+                ctx.beginPath();
+                ctx.arc(x + 19, cursorY + 7, 5, 0, Math.PI * 2);
+                ctx.fill();
             }
 
             ctx.fillStyle = "#2B2523";
@@ -394,13 +465,21 @@ function desenharListaEsquerda(ctx, x, y, largura, altura, mostrarNumero, itens,
         const cy = listaTop + idx * linhaAltura + linhaAltura / 2;
         const titulo = item.title || item.locality || "Foral";
         const ano = item.year ? ` (${item.year})` : "";
-        const prefixo = mostrarNumero ? `${idx + 1}. ` : "• ";
+        let prefixoW = 0;
 
-        ctx.fillStyle = obterCorMarcadorParaExportacao(item, pretoEBranco);
-        ctx.font = "700 14px Inter, sans-serif";
-        ctx.fillText(prefixo, x + 14, cy);
+        if (pretoEBranco && !mostrarNumero) {
+            const forma = obterFormaPorTipoBw(item.issuer_type);
+            const tonCinzento = obterTonCinzentoPorTipo(item.issuer_type);
+            desenharFormaSimbolo(ctx, forma, x + 19, cy, 4.2, tonCinzento);
+            prefixoW = 14;
+        } else {
+            const prefixo = mostrarNumero ? `${idx + 1}. ` : "• ";
+            ctx.fillStyle = obterCorMarcadorParaExportacao(item, pretoEBranco);
+            ctx.font = "700 14px Inter, sans-serif";
+            ctx.fillText(prefixo, x + 14, cy);
+            prefixoW = ctx.measureText(prefixo).width;
+        }
 
-        const prefixoW = ctx.measureText(prefixo).width;
         ctx.fillStyle = "#2B2523";
         ctx.font = "400 14px Inter, sans-serif";
 
