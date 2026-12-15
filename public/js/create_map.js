@@ -841,9 +841,10 @@ function aplicarFiltros() {
     const foraisSel = obterValoresDropdownCheckbox("NomeForal");
     const anoIni = parseInt(document.getElementById("anoInicial").value, 10);
     const anoFim = parseInt(document.getElementById("anoFinal").value, 10);
-    const termos = document.getElementById("filtroPalavras").value
-        .toLowerCase()
-        .match(/"([^"]+)"|\S+/g)?.map(t => t.replace(/^"|"$/g, "").trim()).filter(Boolean) || [];
+    const termoBruto = document.getElementById("filtroPalavras")?.value || "";
+    const termos = (termoBruto.match(/"([^"]+)"|[^,\s;]+/g) || [])
+        .map(t => normalizarTexto(t.replace(/^"|"$/g, "")))
+        .filter(Boolean);
     const mostrarNumero = document.getElementById("numerarPontos").checked;
 
     const filtrados = dadosForais
